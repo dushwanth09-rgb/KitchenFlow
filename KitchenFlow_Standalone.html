@@ -1,0 +1,2999 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FF8C00">
+  <title>KitchenFlow – Smart Restaurant Operating System &amp; Real-Time KDS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --yellow: #FFC928;
+      --yellow-light: #FFF4CC;
+      --yellow-soft: #FFFDF5;
+      --orange: #FF8C00;
+      --deep-orange: #F4510B;
+      --orange-light: #FFF0E5;
+      --white: #FFFFFF;
+      --cream: #FFFDF5;
+      --bg: #FFFDF5;
+      --panel: #FFFFFF;
+      --text: #252525;
+      --muted: #666666;
+      --line: #F0E6D2;
+      --soft: #FFF4CC;
+      --shadow-sm: 0 2px 8px rgba(37, 37, 37, 0.03);
+      --shadow: 0 4px 20px rgba(244, 81, 11, 0.05), 0 1px 3px rgba(37, 37, 37, 0.04);
+      --shadow-md: 0 8px 30px rgba(244, 81, 11, 0.08), 0 2px 6px rgba(37, 37, 37, 0.04);
+      --shadow-lg: 0 16px 40px rgba(244, 81, 11, 0.12), 0 4px 10px rgba(37, 37, 37, 0.05);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font: inherit; }
+    button, a, input, select, textarea { outline-offset: 3px; }
+    button { cursor: pointer; border: 0; }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3, h4, p { margin: 0; }
+    h1 { font-size: 28px; font-weight: 850; letter-spacing: -0.6px; color: var(--text); }
+    h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; color: var(--text); }
+    h3 { font-size: 16px; font-weight: 750; color: var(--text); }
+    small, .muted { color: var(--muted); }
+    .caps { font-size: 11px; font-weight: 750; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+    
+    /* Layout primitives */
+    .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .between { justify-content: space-between; }
+    .stack { display: grid; gap: 16px; }
+    .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FF8C00, #F4510B);
+      color: #ffffff !important;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(244, 81, 11, 0.22);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      font-size: 13.5px;
+    }
+    .btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(244, 81, 11, 0.32);
+    }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn.out {
+      background: #ffffff;
+      color: var(--text) !important;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn.out:hover {
+      background: var(--yellow-light);
+      border-color: var(--yellow);
+      color: var(--deep-orange) !important;
+      box-shadow: 0 4px 12px rgba(255, 201, 40, 0.25);
+    }
+    .btn.ghost {
+      background: transparent;
+      color: var(--text) !important;
+      box-shadow: none;
+    }
+    .btn.ghost:hover {
+      background: var(--yellow-light);
+      color: var(--deep-orange) !important;
+    }
+    .btn.yellow {
+      background: var(--yellow);
+      color: var(--text) !important;
+      box-shadow: 0 4px 14px rgba(255, 201, 40, 0.35);
+    }
+    .btn.yellow:hover {
+      background: #ffbe0a;
+      transform: translateY(-2px);
+    }
+    .btn.danger { background: #dc2626; box-shadow: 0 4px 14px rgba(220, 38, 38, 0.25); }
+    .btn.success { background: #059669; box-shadow: 0 4px 14px rgba(5, 150, 105, 0.25); }
+    .btn.small { padding: 6px 12px; font-size: 12px; border-radius: 9px; }
+    
+    /* Icons & Branding */
+    .icon { width: 19px; height: 19px; flex-shrink: 0; vertical-align: middle; }
+    .brandmark {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #FFC928, #FF8C00);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(255, 140, 0, 0.25);
+      flex-shrink: 0;
+    }
+    .brandmark .icon { width: 24px; height: 24px; }
+    .brand { font-size: 21px; font-weight: 850; letter-spacing: -0.6px; color: var(--text); }
+    .accent { color: var(--deep-orange); }
+    
+    /* Panel & Cards */
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+      transition: all 0.2s ease;
+    }
+    .panel:hover {
+      border-color: #E6D8BF;
+    }
+    
+    .pagehead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .pagehead p { color: var(--muted); margin-top: 3px; }
+    
+    /* Form fields */
+    .field { display: grid; gap: 6px; font-weight: 650; font-size: 13px; min-width: 0; }
+    .field span { color: var(--muted); }
+    input:not([type=checkbox]), select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 14px;
+      min-width: 0;
+      transition: border 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.15);
+      outline: none;
+    }
+    input[type=checkbox] { accent-color: var(--orange); width: 17px; height: 17px; }
+    textarea { resize: vertical; min-height: 76px; }
+    .search { max-width: 330px; }
+    
+    /* Semantic Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: capitalize;
+      background: var(--yellow-light);
+      color: #8c5d00;
+      white-space: nowrap;
+    }
+    .tag.new, .tag.pending { background: #e0f2fe; color: #0369a1; }
+    .tag.preparing, .tag.high, .tag.low { background: #fff4cc; color: #b45309; }
+    .tag.ready { background: #fae8ff; color: #86198f; }
+    .tag.completed, .tag.paid, .tag.active, .tag.available { background: #dcfce7; color: #15803d; }
+    .tag.cancelled, .tag.urgent, .tag.inactive, .tag.sold-out { background: #fee2e2; color: #b91c1c; }
+    
+    /* Tables */
+    .tablewrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+      box-shadow: var(--shadow-sm);
+    }
+    table { border-collapse: collapse; width: 100%; text-align: left; white-space: nowrap; }
+    th, td { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+    th {
+      background: #FFFDF5;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 750;
+    }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #FFFDF5; }
+    .empty { padding: 38px; text-align: center; color: var(--muted); }
+    
+    /* Internal Shell & Navigation */
+    .shell {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      min-height: 100vh;
+      background: var(--cream);
+    }
+    .sidebar {
+      background: #FFFFFF;
+      border-right: 1px solid var(--line);
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 12;
+      box-shadow: var(--shadow-sm);
+    }
+    .sidebrand {
+      padding: 22px 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .sidebrand strong { font-size: 15px; display: block; color: var(--text); }
+    .sidebrand small { color: var(--deep-orange); font-weight: 750; text-transform: uppercase; letter-spacing: 0.07em; font-size: 10px; }
+    .sideactions { padding: 16px; }
+    .sideactions .btn { width: 100%; }
+    .sidebar nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .navlink {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-weight: 650;
+      color: var(--muted);
+      font-size: 13.5px;
+      transition: all 0.15s ease;
+    }
+    .navlink:hover {
+      background: #FFF9E6;
+      color: var(--deep-orange);
+    }
+    .navlink.active {
+      background: #FFF4CC;
+      color: #B45309;
+      font-weight: 800;
+      box-shadow: 0 2px 10px rgba(255, 201, 40, 0.2);
+      border-left: 4px solid var(--orange);
+    }
+    .navlink.kds:not(.active) {
+      color: var(--deep-orange);
+      background: #FFF0E5;
+    }
+    .sidefoot { padding: 18px; border-top: 1px solid var(--line); background: #FFFDF5; }
+    .avatar {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      background: #FFF4CC;
+      color: var(--deep-orange);
+      font-weight: 850;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(244, 81, 11, 0.1);
+    }
+    .topbar {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .topbar .btn { padding: 8px 12px; }
+    .content { padding: 28px; display: grid; gap: 24px; animation: appear 0.2s ease-out; }
+    
+    .live {
+      font-size: 12px;
+      font-weight: 750;
+      color: #059669;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #ECFDF5;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid #A7F3D0;
+    }
+    .live:before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: #059669;
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.2);
+    }
+    
+    /* Top Banner */
+    .banner {
+      border-radius: 24px;
+      padding: 30px;
+      background: linear-gradient(135deg, #FFC928 0%, #FF8C00 55%, #F4510B 100%);
+      color: #FFFFFF;
+      box-shadow: 0 12px 32px rgba(244, 81, 11, 0.25);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .banner h1 { color: #FFFFFF; }
+    .banner p { color: #FFF8E7; font-size: 15px; }
+    .banner .tag { background: rgba(255, 255, 255, 0.25); color: #FFFFFF; }
+    .banner .btn.out { background: rgba(255, 255, 255, 0.2); color: #FFFFFF !important; border-color: rgba(255, 255, 255, 0.5); }
+    .banner .btn.out:hover { background: #FFFFFF; color: var(--deep-orange) !important; }
+    .banner .btn.ghost { background: #252525; color: #FFFFFF !important; }
+    
+    /* KPIs */
+    .kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+    .kpi {
+      padding: 18px;
+      border-radius: 18px;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+    .kpi .value { font-size: 26px; font-weight: 850; margin: 8px 0 3px; letter-spacing: -0.6px; color: var(--text); }
+    .kpi .icon { color: var(--orange); }
+    
+    /* Intelligence box */
+    .intelligence {
+      background: #FFFFFF;
+      border: 2px solid var(--yellow);
+      color: var(--text);
+      padding: 26px;
+      border-radius: 22px;
+      display: grid;
+      gap: 16px;
+      box-shadow: 0 8px 30px rgba(255, 201, 40, 0.15);
+    }
+    .intelligence .mini {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #FFFDF5;
+    }
+    .intelligence .mini h3 { color: var(--deep-orange); font-size: 15px; }
+    
+    /* Charts */
+    .chart {
+      display: flex;
+      align-items: end;
+      gap: 12px;
+      height: 220px;
+      padding: 15px 8px 0;
+      border-bottom: 1px solid var(--line);
+      background: repeating-linear-gradient(to top, transparent 0, transparent 43px, var(--line) 44px, var(--line) 45px);
+    }
+    .barwrap {
+      height: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-direction: column;
+      min-width: 0;
+      gap: 6px;
+    }
+    .bar {
+      width: min(70%, 55px);
+      border-radius: 6px 6px 0 0;
+      background: linear-gradient(to top, #FFC928, #FF8C00);
+      min-height: 3px;
+      box-shadow: 0 2px 6px rgba(255, 140, 0, 0.2);
+    }
+    .barwrap span { font-size: 11px; color: var(--muted); font-weight: 600; }
+    
+    /* Kanban Board */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(240px, 1fr));
+      gap: 16px;
+      overflow-x: auto;
+      align-items: start;
+      padding-bottom: 12px;
+    }
+    .column {
+      background: #FFFDF5;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 14px;
+      min-height: 340px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+    .column.over { outline: 2px dashed var(--orange); background: #FFF9E6; }
+    .ticket {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+      transition: all 0.2s ease;
+    }
+    .ticket:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: #E6D8BF;
+    }
+    .ticket.overdue { border-left: 4px solid #ef4444; }
+    .ticket .itemline { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; }
+    .ticket hr { border: 0; border-top: 1px solid var(--line); margin: 0; }
+    .ticket .timer { font-weight: 750; color: var(--muted); font-size: 12px; }
+    .ticket.overdue .timer { color: #ef4444; }
+    
+    .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .toolbar select { width: auto; min-width: 130px; }
+    
+    .foodgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 16px; }
+    .food { padding: 0; overflow: hidden; border-radius: 18px; display: flex; flex-direction: column; background: #FFFFFF; }
+    .foodpic {
+      height: 120px;
+      background: linear-gradient(135deg, #FFF4CC, #FFE27A);
+      color: #92400e;
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .foodpic .icon { width: 42px; height: 42px; opacity: 0.8; }
+    .foodpic img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+    .foodbody { padding: 15px; display: grid; gap: 8px; flex: 1; }
+    .foodbody p { font-size: 12.5px; color: var(--muted); }
+    
+    .cartlayout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: 24px; align-items: start; }
+    .cart { position: sticky; top: 92px; background: #FFFFFF; }
+    .cartline { border-bottom: 1px solid var(--line); padding: 12px 0; display: grid; gap: 6px; }
+    .qty { display: flex; gap: 8px; align-items: center; }
+    .qty button {
+      border: 1px solid var(--line);
+      background: #FFFDF5;
+      color: var(--text);
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      font-weight: 750;
+    }
+    .qty button:hover { background: var(--yellow-light); color: var(--deep-orange); }
+    .totals { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 14px; }
+    
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      background: #FFFFFF;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .chip:hover { border-color: var(--orange); color: var(--text); background: #FFFDF5; }
+    .chip.active {
+      background: var(--yellow-light);
+      border-color: var(--yellow);
+      color: var(--deep-orange);
+      font-weight: 800;
+    }
+    
+    /* ========================================================
+       PREMIUM NEW LANDING PAGE (Yellow + White + Orange)
+       ======================================================== */
+    .landing-wrap {
+      min-height: 100vh;
+      background: var(--cream);
+      color: var(--text);
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    /* Floating Navigation Bar */
+    .nav-float-shell {
+      position: sticky;
+      top: 16px;
+      z-index: 50;
+      padding: 0 20px;
+      max-width: 1200px;
+      margin: 16px auto 0;
+    }
+    .nav-float {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(244, 81, 11, 0.06), 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .nav-brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FFC928, #FF8C00);
+      display: grid;
+      place-items: center;
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(255, 140, 0, 0.28);
+    }
+    .nav-brand-logo svg { width: 22px; height: 22px; }
+    .nav-brand-text {
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: -0.6px;
+      color: #252525;
+    }
+    .nav-brand-text span {
+      color: var(--deep-orange);
+    }
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .nav-link {
+      font-size: 14px;
+      font-weight: 650;
+      color: #555555;
+      transition: color 0.15s ease;
+    }
+    .nav-link:hover { color: var(--deep-orange); }
+    .nav-cta { display: flex; align-items: center; gap: 12px; }
+    
+    /* Hero Section (Two-Column Layout) */
+    .hero-section {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 60px 24px 80px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 50px;
+      align-items: center;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--yellow-light);
+      border: 1px solid rgba(255, 201, 40, 0.6);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #92400e;
+      margin-bottom: 20px;
+      letter-spacing: 0.04em;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--deep-orange);
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px rgba(244, 81, 11, 0.2);
+    }
+    .hero-h1 {
+      font-size: clamp(38px, 4.4vw, 62px);
+      font-weight: 950;
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+      color: #252525;
+      margin-bottom: 22px;
+    }
+    .hero-h1 .hl-yellow {
+      color: #b45309;
+      background: linear-gradient(135deg, #FFC928, #FF8C00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-h1 .hl-orange {
+      background: linear-gradient(135deg, #FF8C00, #F4510B);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-desc {
+      font-size: 17px;
+      line-height: 1.6;
+      color: #555555;
+      max-width: 540px;
+      margin-bottom: 32px;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+    .hero-actions .btn {
+      padding: 14px 26px;
+      font-size: 15px;
+      border-radius: 14px;
+    }
+    .hero-metrics {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+    }
+    .hero-metric-item strong {
+      font-size: 20px;
+      font-weight: 850;
+      color: var(--text);
+      display: block;
+    }
+    .hero-metric-item span {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    
+    /* Hero Visual Card / Dashboard Mockup */
+    .hero-preview-card {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 20px 60px rgba(244, 81, 11, 0.12), 0 4px 16px rgba(0, 0, 0, 0.04);
+      display: grid;
+      gap: 16px;
+      position: relative;
+      transform: perspective(1000px) rotateY(-2deg) rotateX(1deg);
+      transition: transform 0.3s ease;
+    }
+    .hero-preview-card:hover {
+      transform: perspective(1000px) rotateY(0deg) rotateX(0deg);
+    }
+    .mock-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .mock-stat-ribbon {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .mock-stat {
+      background: #FFFDF5;
+      border: 1px solid var(--line);
+      padding: 12px;
+      border-radius: 14px;
+    }
+    .mock-stat span { font-size: 10.5px; font-weight: 750; color: var(--muted); text-transform: uppercase; }
+    .mock-stat b { font-size: 18px; font-weight: 850; display: block; margin-top: 2px; color: var(--text); }
+    .mock-kanban {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .mock-col {
+      background: #FFFDF5;
+      border: 1px solid var(--line);
+      padding: 12px;
+      border-radius: 16px;
+      display: grid;
+      gap: 8px;
+    }
+    .mock-ticket {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      padding: 12px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      display: grid;
+      gap: 6px;
+    }
+    .mock-float-tag {
+      position: absolute;
+      top: -14px;
+      right: 20px;
+      background: linear-gradient(135deg, #FFC928, #FF8C00);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 850;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(255, 140, 0, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    /* Section styling */
+    .landing-section {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 90px 24px;
+    }
+    .section-header {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 56px;
+    }
+    .section-header h2 {
+      font-size: clamp(28px, 3.2vw, 42px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+      color: #252525;
+    }
+    .section-header p {
+      font-size: 16px;
+      color: #666666;
+      line-height: 1.6;
+    }
+    
+    /* Feature Cards */
+    .feature-card {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 30px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 16px;
+      transition: all 0.25s ease;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 36px rgba(244, 81, 11, 0.1);
+      border-color: var(--yellow);
+    }
+    .feature-icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--yellow-light);
+      color: var(--deep-orange);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(255, 201, 40, 0.3);
+    }
+    .feature-icon-box svg { width: 26px; height: 26px; }
+    .feature-card h3 { font-size: 18px; font-weight: 800; color: #252525; }
+    .feature-card p { font-size: 14px; color: #666666; line-height: 1.6; margin: 0; }
+    
+    /* How it works */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+    .step-card {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 32px 26px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 14px;
+      position: relative;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #FFC928, #FF8C00);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 16px;
+      box-shadow: 0 4px 14px rgba(255, 140, 0, 0.28);
+    }
+    .step-card h3 { font-size: 18px; font-weight: 800; color: #252525; }
+    .step-card p { font-size: 14px; color: #666666; line-height: 1.6; margin: 0; }
+    
+    /* Dashboard Live Preview Showcase */
+    .preview-showcase {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 32px;
+      box-shadow: var(--shadow-lg);
+      display: grid;
+      gap: 24px;
+    }
+    
+    /* Call to Action */
+    .cta-card {
+      background: var(--yellow-light);
+      border: 1px solid rgba(255, 201, 40, 0.8);
+      border-radius: 28px;
+      padding: 60px 32px;
+      text-align: center;
+      box-shadow: 0 16px 44px rgba(255, 201, 40, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    .cta-card h2 {
+      font-size: clamp(28px, 3.5vw, 44px);
+      font-weight: 950;
+      color: #252525;
+      letter-spacing: -0.03em;
+    }
+    .cta-card p {
+      font-size: 16px;
+      color: #78350f;
+      max-width: 600px;
+      line-height: 1.6;
+    }
+    .cta-card .btn {
+      padding: 15px 32px;
+      font-size: 15px;
+      border-radius: 14px;
+    }
+    
+    /* Footer */
+    .landing-footer {
+      background: #FFFFFF;
+      border-top: 1px solid var(--line);
+      padding: 60px 24px 36px;
+    }
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 40px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--line);
+    }
+    .footer-col h4 { font-size: 13px; font-weight: 800; color: #252525; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 16px; }
+    .footer-col ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .footer-col a { font-size: 13.5px; color: #666666; transition: color 0.15s; }
+    .footer-col a:hover { color: var(--deep-orange); }
+    .footer-bottom {
+      max-width: 1240px;
+      margin: 28px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 13px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    
+    /* Auth Modal / View */
+    .auth {
+      display: grid;
+      place-items: center;
+      padding: 40px 20px;
+      min-height: 100vh;
+      background: var(--cream);
+    }
+    .auth .panel {
+      max-width: 480px;
+      width: 100%;
+      padding: 36px;
+      box-shadow: var(--shadow-lg);
+      border-radius: 24px;
+      background: #FFFFFF;
+    }
+    .auth .center {
+      text-align: center;
+      display: grid;
+      justify-items: center;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+    .auth .btn { width: 100%; padding: 12px; }
+    .auth a { color: var(--deep-orange); font-weight: 750; }
+    
+    /* KDS Terminal */
+    .kdsview {
+      padding: 26px;
+      min-height: 100vh;
+      background: #FFFDF5;
+    }
+    .kdsview .ticket { padding: 22px; }
+    .kdsview .ticket .itemline { font-size: 17px; }
+    .kdsview .ticket.overdue { background: #FEF2F2; border-color: #F87171; }
+    .kdsview .grid { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+    
+    .timeline {
+      border-left: 2px solid var(--line);
+      margin-left: 8px;
+      padding-left: 19px;
+      display: grid;
+      gap: 20px;
+    }
+    .timeline div { position: relative; }
+    .timeline div:before {
+      content: '';
+      position: absolute;
+      left: -25px;
+      top: 6px;
+      background: var(--orange);
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .notice {
+      padding: 12px 16px;
+      border: 1px solid rgba(255, 140, 0, 0.3);
+      border-radius: 12px;
+      background: var(--yellow-light);
+      color: #92400e;
+      font-size: 12.5px;
+    }
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 100;
+      background: #252525;
+      color: #FFFFFF;
+      padding: 14px 22px;
+      border: 1px solid #444444;
+      border-radius: 14px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2);
+      max-width: 90vw;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .toast[hidden] { display: none; }
+    dialog {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 24px;
+      padding: 26px;
+      width: min(92vw, 580px);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.15);
+    }
+    dialog::backdrop { background: rgba(37, 37, 37, 0.4); backdrop-filter: blur(4px); }
+    .mobiletoggle { display: none; }
+    .printsheet { display: none; }
+    @keyframes appear { from { opacity: 0.45; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    
+    /* Responsive Queries */
+    @media (max-width: 1250px) {
+      .kpis { grid-template-columns: repeat(3, 1fr); }
+      .footer-inner { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 980px) {
+      .hero-section { grid-template-columns: 1fr; padding-top: 40px; }
+      .hero-preview-card { transform: none; max-width: 600px; margin: 0 auto; }
+      .steps-grid { grid-template-columns: 1fr; }
+      .nav-menu { display: none; }
+    }
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar {
+        display: none;
+        position: fixed;
+        width: 265px;
+        box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.45);
+      }
+      .sidebar.open { display: flex; }
+      .mobiletoggle { display: inline-flex; }
+      .topbar { padding: 0 16px; }
+      .content { padding: 18px; }
+      .cartlayout { grid-template-columns: 1fr; }
+      .cart { position: static; }
+      .topbar .clock { display: none; }
+    }
+    @media (max-width: 640px) {
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .grid.two { grid-template-columns: 1fr; }
+      .footer-inner { grid-template-columns: 1fr; }
+      .banner { padding: 22px; }
+      .topbar .topname, .topbar .live { display: none; }
+      .hero-h1 { font-size: 34px; }
+      .foodgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+    @media print {
+      body > *:not(.printsheet) { display: none !important; }
+      .printsheet { display: block; color: #111; background: #ffffff; padding: 20px; }
+      .printsheet table { white-space: normal; }
+      .printsheet td, .printsheet th { border: 1px solid #ddd; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <dialog id="modal"></dialog>
+  <section id="printsheet" class="printsheet"></section>
+
+  <script id="seed" type="application/json">{"INITIAL_RESTAURANT":{"id":"rest-1","name":"Spice & Sizzle Bistro","cuisine":"Modern Indian & Continental","address":"42 Gourmet Avenue, Tech Park South, Bengaluru 560103","taxId":"GSTIN29ABCDE1234F1Z5","taxRate":5,"currency":"₹","openingHours":{"Monday":{"open":"11:00","close":"23:00","closed":false},"Tuesday":{"open":"11:00","close":"23:00","closed":false},"Wednesday":{"open":"11:00","close":"23:00","closed":false},"Thursday":{"open":"11:00","close":"23:00","closed":false},"Friday":{"open":"11:00","close":"23:30","closed":false},"Saturday":{"open":"11:00","close":"23:30","closed":false},"Sunday":{"open":"11:00","close":"23:00","closed":false}},"tables":[{"id":"t1","number":1,"capacity":2,"zone":"Indoor Main","status":"available"},{"id":"t2","number":2,"capacity":4,"zone":"Indoor Main","status":"occupied"},{"id":"t3","number":3,"capacity":4,"zone":"Indoor Main","status":"available"},{"id":"t4","number":4,"capacity":6,"zone":"Indoor Main","status":"available"},{"id":"t5","number":5,"capacity":2,"zone":"Patio","status":"available"},{"id":"t6","number":6,"capacity":4,"zone":"Patio","status":"occupied"},{"id":"t7","number":7,"capacity":8,"zone":"VIP Lounge","status":"reserved"},{"id":"t8","number":8,"capacity":4,"zone":"VIP Lounge","status":"available"},{"id":"t9","number":9,"capacity":2,"zone":"Indoor Main","status":"available"},{"id":"t10","number":10,"capacity":4,"zone":"Patio","status":"available"},{"id":"t11","number":11,"capacity":6,"zone":"VIP Lounge","status":"available"},{"id":"t12","number":12,"capacity":2,"zone":"Indoor Main","status":"available"}],"logo":"https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&q=80&w=200","receiptFooter":"Thank you for dining with Spice & Sizzle! Visit again or order online at spiceandsizzle.com"},"INITIAL_CATEGORIES":[{"id":"cat-1","name":"Appetizers & Starters","sortOrder":1},{"id":"cat-2","name":"Tandoor & Grill","sortOrder":2},{"id":"cat-3","name":"Signature Curries","sortOrder":3},{"id":"cat-4","name":"Breads & Rice","sortOrder":4},{"id":"cat-5","name":"Continental & Burgers","sortOrder":5},{"id":"cat-6","name":"Beverages & Mocktails","sortOrder":6},{"id":"cat-7","name":"Desserts","sortOrder":7}],"INITIAL_MENU_ITEMS":[{"id":"item-1","name":"Crispy Truffle Fries","categoryId":"cat-1","price":349,"description":"Hand-cut fries tossed in white truffle oil, parmesan, and fresh herbs.","image":"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&q=80&w=600","isVeg":true,"spiceLevel":0,"prepTimeMin":10,"available":true,"stock":45,"lowStockThreshold":10,"station":"Fry","tags":["Popular","Vegetarian","Starter"]},{"id":"item-2","name":"Paneer Tikka Skewers","categoryId":"cat-1","price":429,"description":"Cottage cheese marinated in Kashmiri spices, grilled in tandoor with bell peppers.","image":"https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?auto=format&fit=crop&q=80&w=600","isVeg":true,"spiceLevel":2,"prepTimeMin":15,"available":true,"stock":30,"lowStockThreshold":8,"station":"Grill","tags":["Chef Special","Spicy","Tandoor"]},{"id":"item-3","name":"Dynamite Prawns","categoryId":"cat-1","price":599,"description":"Crispy batter-fried prawns tossed in spicy sriracha mayo and spring onion.","image":"https://images.unsplash.com/photo-1565680314427-a5bb3c8d14d9?auto=format&fit=crop&q=80&w=600","isVeg":false,"spiceLevel":2,"prepTimeMin":14,"available":true,"stock":18,"lowStockThreshold":5,"station":"Fry","tags":["Seafood","Bestseller"]},{"id":"item-4","name":"Chicken Malai Tikka","categoryId":"cat-2","price":499,"description":"Melt-in-mouth chicken pieces marinated in cream, cheese, cardamom, and white pepper.","image":"https://images.unsplash.com/photo-1599487488170-d331904f90ef?auto=format&fit=crop&q=80&w=600","isVeg":false,"spiceLevel":1,"prepTimeMin":18,"available":true,"stock":25,"lowStockThreshold":8,"station":"Grill","tags":["Juicy","Tandoor"]},{"id":"item-5","name":"Smoky Lamb Sheekh Kebab","categoryId":"cat-2","price":579,"description":"Minced lamb spiced with royal cumin, mint, and green chillies cooked on skewers.","image":"https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&q=80&w=600","isVeg":false,"spiceLevel":2,"prepTimeMin":20,"available":true,"stock":12,"lowStockThreshold":4,"station":"Grill","tags":["Non-Veg","Must Try"]},{"id":"item-6","name":"Butter Chicken Supreme","categoryId":"cat-3","price":549,"description":"Tandoori chicken tikka simmered in a rich velvety tomato and butter gravy.","image":"https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&q=80&w=600","isVeg":false,"spiceLevel":1,"prepTimeMin":22,"available":true,"stock":40,"lowStockThreshold":10,"station":"Grill","tags":["Iconic","Bestseller"]},{"id":"item-7","name":"Dal Makhani 24-Hour","categoryId":"cat-3","price":429,"description":"Black lentils slow-cooked overnight with tomatoes, butter, and cream on charcoal.","image":"https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&q=80&w=600","isVeg":true,"spiceLevel":1,"prepTimeMin":12,"available":true,"stock":50,"lowStockThreshold":12,"station":"Grill","tags":["Comfort Food","Vegetarian"]},{"id":"item-8","name":"Paneer Lababdar","categoryId":"cat-3","price":479,"description":"Cottage cheese cubes in a rich, slightly sweet and tangy onion-tomato gravy.","image":"https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&q=80&w=600","isVeg":true,"spiceLevel":1,"prepTimeMin":18,"available":true,"stock":22,"lowStockThreshold":6,"station":"Grill","tags":["Vegetarian","Rich"]},{"id":"item-9","name":"Garlic Butter Naan","categoryId":"cat-4","price":119,"description":"Leavened flatbread baked in clay oven topped with minced garlic and fresh cilantro.","image":"https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&q=80&w=600","isVeg":true,"spiceLevel":0,"prepTimeMin":8,"available":true,"stock":100,"lowStockThreshold":20,"station":"Grill","tags":["Bread","Essential"]},{"id":"item-10","name":"Hyderabadi Chicken Dum Biryani","categoryId":"cat-4","price":529,"description":"Fragrant basmati rice and tender chicken cooked with aromatic saffron and mint in sealed pot.","image":"https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&q=80&w=600","isVeg":false,"spiceLevel":2,"prepTimeMin":25,"available":true,"stock":28,"lowStockThreshold":8,"station":"Grill","tags":["Rice","Specialty"]},{"id":"item-11","name":"Classic Cheeseburger & Fries","categoryId":"cat-5","price":499,"description":"Juicy smashed beef patty, cheddar cheese, caramelized onions, lettuce, and secret sauce.","image":"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=600","isVeg":false,"spiceLevel":1,"prepTimeMin":20,"available":true,"stock":20,"lowStockThreshold":5,"station":"Fry","tags":["Continental","Fast Food"]},{"id":"item-12","name":"Wild Mushroom Risotto","categoryId":"cat-5","price":599,"description":"Arborio rice cooked with porcini mushrooms, parmesan cheese, and truffle essence.","image":"https://images.unsplash.com/photo-1633964913295-ceb43826e7c9?auto=format&fit=crop&q=80&w=600","isVeg":true,"spiceLevel":0,"prepTimeMin":25,"available":true,"stock":15,"lowStockThreshold":4,"station":"Salad","tags":["Italian","Gourmet"]},{"id":"item-13","name":"Virgin Mojito","categoryId":"cat-6","price":249,"description":"Muddled fresh mint leaves, lime wedges, sugar, topped with sparkling club soda and ice.","image":"https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=600","isVeg":true,"spiceLevel":0,"prepTimeMin":5,"available":true,"stock":60,"lowStockThreshold":15,"station":"Bar","tags":["Refreshing","Mocktail"]},{"id":"item-14","name":"Mango Berry Smoothie","categoryId":"cat-6","price":299,"description":"Alphonso mango puree blended with fresh mixed berries, yogurt, and honey.","image":"https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&q=80&w=600","isVeg":true,"spiceLevel":0,"prepTimeMin":6,"available":true,"stock":40,"lowStockThreshold":10,"station":"Bar","tags":["Smoothie","Fruit"]},{"id":"item-15","name":"Sizzling Chocolate Brownie","categoryId":"cat-7","price":379,"description":"Fudgy walnut brownie served on a hot iron skillet with vanilla bean ice cream and hot fudge.","image":"https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&q=80&w=600","isVeg":true,"spiceLevel":0,"prepTimeMin":10,"available":true,"stock":35,"lowStockThreshold":10,"station":"Dessert","tags":["Dessert","Sweet"]},{"id":"item-16","name":"Classic Tiramisu","categoryId":"cat-7","price":399,"description":"Italian ladyfingers soaked in espresso, layered with whipped mascarpone and cocoa powder.","image":"https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&q=80&w=600","isVeg":true,"spiceLevel":0,"prepTimeMin":8,"available":true,"stock":20,"lowStockThreshold":5,"station":"Dessert","tags":["Italian","Dessert"]}],"INITIAL_CUSTOMERS":[{"id":"cust-1","name":"Aarav Sharma","phone":"+91 98765 43210","email":"aarav.sharma@example.com","totalSpend":14500,"visits":12,"favorites":["Butter Chicken Supreme","Garlic Butter Naan"],"lastOrderDate":"2026-11-26T14:30:00Z","notes":"Prefers medium spicy food. Regular weekend diner.","tags":["VIP","Regular"]},{"id":"cust-2","name":"Priya Patel","phone":"+91 91234 56789","email":"priya.patel@example.com","totalSpend":8900,"visits":7,"favorites":["Paneer Tikka Skewers","Dal Makhani 24-Hour"],"lastOrderDate":"2026-11-25T20:15:00Z","notes":"Vegetarian. Allergic to peanuts.","tags":["Vegetarian","Regular"]},{"id":"cust-3","name":"Vikram Malhotra","phone":"+91 99887 76655","email":"vikram.m@example.com","totalSpend":22400,"visits":19,"favorites":["Smoky Lamb Sheekh Kebab","Classic Cheeseburger & Fries"],"lastOrderDate":"2026-11-26T21:00:00Z","notes":"Corporate client. Usually books VIP Lounge table.","tags":["VIP","Corporate"]},{"id":"cust-4","name":"Ananya Iyer","phone":"+91 97711 22334","email":"ananya.iyer@example.com","totalSpend":5400,"visits":4,"favorites":["Wild Mushroom Risotto","Virgin Mojito"],"lastOrderDate":"2026-11-24T13:20:00Z","notes":"Likes quiet corners.","tags":["New"]},{"id":"cust-5","name":"Rahul Verma","phone":"+91 96655 44332","email":"rahul.verma@example.com","totalSpend":11200,"visits":9,"favorites":["Hyderabadi Chicken Dum Biryani","Sizzling Chocolate Brownie"],"lastOrderDate":"2026-11-26T19:45:00Z","notes":"Loves spicy biryani.","tags":["Regular"]}],"INITIAL_STAFF":[{"id":"staff-1","name":"Arjun Mehta","email":"arjun.owner@kitchenflow.com","phone":"+91 90000 11111","role":"owner","status":"active","shift":"09:00 - 18:00","avatar":"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200","ordersHandled":342,"avgPrepTimeMin":14,"createdAt":"2025-01-15T10:00:00Z"},{"id":"staff-2","name":"Kavita Rao","email":"kavita.manager@kitchenflow.com","phone":"+91 90000 22222","role":"manager","status":"active","shift":"10:00 - 19:00","avatar":"https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=200","ordersHandled":520,"avgPrepTimeMin":15,"createdAt":"2025-02-10T10:00:00Z"},{"id":"staff-3","name":"Chef Sanjeev Kumar","email":"sanjeev.chef@kitchenflow.com","phone":"+91 90000 33333","role":"chef","station":"Grill","status":"active","shift":"12:00 - 22:00","avatar":"https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&q=80&w=200","ordersHandled":890,"avgPrepTimeMin":16,"createdAt":"2025-03-01T10:00:00Z"},{"id":"staff-4","name":"Chef Manoj Tiwari","email":"manoj.chef@kitchenflow.com","phone":"+91 90000 44444","role":"chef","station":"Fry","status":"active","shift":"11:00 - 21:00","avatar":"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200","ordersHandled":640,"avgPrepTimeMin":12,"createdAt":"2025-04-15T10:00:00Z"},{"id":"staff-5","name":"Rohan Das","email":"rohan.waiter@kitchenflow.com","phone":"+91 90000 55555","role":"waiter","status":"active","shift":"16:00 - 23:00","avatar":"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=200","ordersHandled":310,"avgPrepTimeMin":0,"createdAt":"2025-05-20T10:00:00Z"}],"INITIAL_COUPONS":[{"id":"coup-1","code":"WELCOME10","discountPercent":10,"minSpend":500,"active":true,"expiresAt":"2026-12-31T23:59:59Z"},{"id":"coup-2","code":"FLAT50","discountAmount":150,"minSpend":1000,"active":true,"expiresAt":"2026-12-31T23:59:59Z"}],"INITIAL_NOTIFICATIONS":[{"id":"notif-1","type":"order","title":"New Order #KF-20261127-014","message":"Table #2 placed a new dine-in order for ₹1,427","read":false,"createdAt":"2026-11-27T06:18:36.805Z","linkId":"ord-14"},{"id":"notif-2","type":"stock","title":"Low Stock Alert","message":"Smoky Lamb Sheekh Kebab stock is at 12 units (Below threshold)","read":false,"createdAt":"2026-11-27T05:38:36.806Z"},{"id":"notif-3","type":"payment","title":"Payment Received","message":"Order #KF-20261127-011 paid via UPI (₹2,150)","read":true,"createdAt":"2026-11-27T04:23:36.806Z"}],"INITIAL_ACTIVITY_LOGS":[{"id":"act-1","userId":"staff-1","userName":"Arjun Mehta","action":"LOGIN","entityType":"Session","details":"Logged in successfully from desktop browser","at":"2026-11-27T03:23:36.806Z"},{"id":"act-2","userId":"staff-3","userName":"Chef Sanjeev Kumar","action":"UPDATE_STATUS","entityType":"Order","entityId":"ord-12","details":"Advanced order #KF-20261127-012 status from Preparing to Ready","at":"2026-11-27T05:53:36.806Z"}],"INITIAL_SETTINGS":{"theme":"light","language":"en","simulationEnabled":true,"simulationIntervalSec":45,"soundEnabled":true,"desktopNotifications":true,"defaultOrderView":"kanban","slaDineIn":20,"slaTakeaway":15,"slaDelivery":30,"printerLayout":"80mm"},"INITIAL_ORDERS":[{"id":"ord-11","number":"KF-20261127-011","type":"dine-in","tableNo":2,"customerId":"cust-1","customerName":"Aarav Sharma","customerPhone":"+91 98765 43210","items":[{"id":"oi-1","menuItemId":"item-6","name":"Butter Chicken Supreme","qty":1,"price":549,"isPrepared":true},{"id":"oi-2","menuItemId":"item-9","name":"Garlic Butter Naan","qty":2,"price":119,"isPrepared":true},{"id":"oi-3","menuItemId":"item-13","name":"Virgin Mojito","qty":2,"price":249,"isPrepared":true}],"status":"ready","priority":"normal","subtotal":1285,"discount":0,"tax":64.25,"tip":100,"deliveryFee":0,"total":1449.25,"paymentMethod":"upi","paymentStatus":"paid","assignedTo":"Chef Sanjeev Kumar","station":"Grill","timeline":[{"status":"new","at":"2026-11-27T05:58:36.806Z","by":"Rohan Das"},{"status":"preparing","at":"2026-11-27T06:03:36.806Z","by":"Chef Sanjeev Kumar"},{"status":"ready","at":"2026-11-27T06:20:36.806Z","by":"Chef Sanjeev Kumar"}],"createdAt":"2026-11-27T05:58:36.806Z","slaMinutes":20},{"id":"ord-12","number":"KF-20261127-012","type":"takeaway","customerId":"cust-2","customerName":"Priya Patel","customerPhone":"+91 91234 56789","items":[{"id":"oi-4","menuItemId":"item-2","name":"Paneer Tikka Skewers","qty":1,"price":429,"note":"Extra spicy","isPrepared":true},{"id":"oi-5","menuItemId":"item-7","name":"Dal Makhani 24-Hour","qty":1,"price":429,"isPrepared":true},{"id":"oi-6","menuItemId":"item-9","name":"Garlic Butter Naan","qty":3,"price":119,"isPrepared":true}],"status":"preparing","priority":"high","subtotal":1236,"discount":123.6,"tax":55.62,"tip":0,"deliveryFee":0,"total":1168.02,"paymentMethod":"card","paymentStatus":"paid","assignedTo":"Chef Manoj Tiwari","station":"Fry","timeline":[{"status":"new","at":"2026-11-27T06:08:36.806Z","by":"Kavita Rao"},{"status":"preparing","at":"2026-11-27T06:11:36.806Z","by":"Chef Manoj Tiwari"}],"createdAt":"2026-11-27T06:08:36.806Z","slaMinutes":15},{"id":"ord-13","number":"KF-20261127-013","type":"delivery","customerId":"cust-3","customerName":"Vikram Malhotra","customerPhone":"+91 99887 76655","deliveryAddress":"Penthouse 4B, Prestige Heights, Indiranagar, Bengaluru","items":[{"id":"oi-7","menuItemId":"item-5","name":"Smoky Lamb Sheekh Kebab","qty":2,"price":579},{"id":"oi-8","menuItemId":"item-11","name":"Classic Cheeseburger & Fries","qty":2,"price":499},{"id":"oi-9","menuItemId":"item-14","name":"Mango Berry Smoothie","qty":2,"price":299}],"status":"new","priority":"urgent","subtotal":2554,"discount":150,"tax":120.2,"tip":150,"deliveryFee":50,"total":2724.2,"paymentMethod":"online","paymentStatus":"paid","timeline":[{"status":"new","at":"2026-11-27T06:18:36.806Z","by":"Online Checkout"}],"createdAt":"2026-11-27T06:18:36.806Z","slaMinutes":30},{"id":"ord-14","number":"KF-20261127-014","type":"dine-in","tableNo":6,"customerId":"cust-5","customerName":"Rahul Verma","customerPhone":"+91 96655 44332","items":[{"id":"oi-10","menuItemId":"item-10","name":"Hyderabadi Chicken Dum Biryani","qty":2,"price":529},{"id":"oi-11","menuItemId":"item-15","name":"Sizzling Chocolate Brownie","qty":2,"price":379}],"status":"new","priority":"normal","subtotal":1816,"discount":0,"tax":90.8,"tip":150,"deliveryFee":0,"total":2056.8,"paymentMethod":"cash","paymentStatus":"pending","timeline":[{"status":"new","at":"2026-11-27T06:21:36.806Z","by":"Rohan Das"}],"createdAt":"2026-11-27T06:21:36.806Z","slaMinutes":20},{"id":"ord-01","number":"KF-20261127-001","type":"dine-in","tableNo":1,"customerId":"cust-4","customerName":"Ananya Iyer","items":[{"id":"oi-12","menuItemId":"item-12","name":"Wild Mushroom Risotto","qty":1,"price":599,"isPrepared":true},{"id":"oi-13","menuItemId":"item-13","name":"Virgin Mojito","qty":1,"price":249,"isPrepared":true}],"status":"completed","priority":"normal","subtotal":848,"discount":0,"tax":42.4,"tip":80,"deliveryFee":0,"total":970.4,"paymentMethod":"card","paymentStatus":"paid","assignedTo":"Chef Sanjeev Kumar","station":"Salad","timeline":[{"status":"new","at":"2026-11-27T04:23:36.806Z","by":"Rohan Das"},{"status":"preparing","at":"2026-11-27T04:28:36.806Z","by":"Chef Sanjeev Kumar"},{"status":"ready","at":"2026-11-27T04:53:36.806Z","by":"Chef Sanjeev Kumar"},{"status":"completed","at":"2026-11-27T04:58:36.806Z","by":"Kavita Rao"}],"createdAt":"2026-11-27T04:23:36.806Z","completedAt":"2026-11-27T04:58:36.806Z","slaMinutes":20}]}</script>
+
+  <script>
+  'use strict';
+  const seed = JSON.parse(document.getElementById('seed').textContent);
+  const clone = x => JSON.parse(JSON.stringify(x));
+  const $ = s => document.querySelector(s);
+  const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const now = () => new Date().toISOString();
+
+  const iconPaths = {
+    utensils: '<path d="M3 2v7a4 4 0 0 0 8 0V2M7 2v20M21 2c-4 2-6 6-6 11h6M21 2v20"/>',
+    dashboard: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    kanban: '<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="4" height="12" rx="1"/><rect x="16" y="4" width="5" height="14" rx="1"/>',
+    list: '<path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+    tv: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+    box: '<path d="m12 3 9 5-9 5-9-5 9-5ZM3 8v9l9 5 9-5V8M12 13v9"/>',
+    chart: '<path d="M3 3v18h18M8 16v-5m5 5V6m5 10v-8"/>',
+    users: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+    activity: '<path d="M2 12h5l3-8 4 16 3-8h5"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="m10 2 4 0 1 3 3 1 3 3-1 3 1 3-3 3-3 1-1 3h-4l-1-3-3-1-3-3 1-3-1-3 3-3 3-1z"/>',
+    bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 21h4"/>',
+    search: '<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>',
+    logout: '<path d="M10 3H4v18h6m5-14 5 5-5 5m-5-5h10"/>',
+    plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8m-4-4h8"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',
+    moon: '<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>',
+    arrow: '<path d="M4 12h16m-6-6 6 6-6 6"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    zap: '<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>',
+    alert: '<path d="m12 3 10 18H2L12 3Zm0 6v4m0 4h.01"/>',
+    menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+    download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
+    shield: '<path d="m12 2 9 4v6c0 5-4 8-9 10-5-2-9-5-9-10V6zM8 12l3 3 5-6"/>',
+    spark: '<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>'
+  };
+
+  const icon = n => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[n] || iconPaths.list}</svg>`;
+  const mark = () => `<span class="brandmark">${icon('utensils')}</span>`;
+  const tag = x => `<span class="tag ${esc(x)}">${esc(String(x).replaceAll('-', ' '))}</span>`;
+  const money = x => '₹' + Number(x || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  const date = x => x ? new Date(x).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+
+  function initial() {
+    let orders = clone(seed.INITIAL_ORDERS), shift = Date.now() - 1795760616799;
+    for (const o of orders) {
+      o.createdAt = new Date(+new Date(o.createdAt) + shift).toISOString();
+      if (o.completedAt) o.completedAt = new Date(+new Date(o.completedAt) + shift).toISOString();
+      for (const t of o.timeline) t.at = new Date(+new Date(t.at) + shift).toISOString();
+    }
+    return {
+      orders,
+      menu: clone(seed.INITIAL_MENU_ITEMS),
+      customers: clone(seed.INITIAL_CUSTOMERS),
+      staff: clone(seed.INITIAL_STAFF),
+      notifications: clone(seed.INITIAL_NOTIFICATIONS),
+      activity: clone(seed.INITIAL_ACTIVITY_LOGS),
+      settings: clone(seed.INITIAL_SETTINGS),
+      restaurant: clone(seed.INITIAL_RESTAURANT),
+      user: null
+    };
+  }
+
+  let state;
+  try {
+    state = JSON.parse(localStorage.getItem('kitchenflow-single-v1')) || initial();
+  } catch {
+    state = initial();
+  }
+  let storageOK = true;
+  function save() {
+    try {
+      localStorage.setItem('kitchenflow-single-v1', JSON.stringify(state));
+    } catch {
+      storageOK = false;
+    }
+  }
+
+  function toast(s) {
+    let t = $('#toast');
+    t.innerHTML = `<span>${icon('check')}</span> ${esc(s)}`;
+    t.hidden = false;
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => t.hidden = true, 3000);
+  }
+
+  function log(action, details, entityType = 'Order') {
+    state.activity.unshift({ id: uid(), userName: state.user?.name || 'Demo system', action, details, entityType, at: now() });
+    save();
+  }
+
+  function notify(title, message, type = 'order', linkId) {
+    state.notifications.unshift({ id: uid(), title, message, type, linkId, read: false, createdAt: now() });
+    save();
+  }
+
+  const nav = [
+    ['dashboard', 'Dashboard', 'dashboard'],
+    ['orders', 'Orders Kanban', 'kanban'],
+    ['orders/list', 'Order List', 'list'],
+    ['completed', 'Completed Orders', 'check'],
+    ['kds', 'Kitchen Display (KDS)', 'tv'],
+    ['menu', 'Menu & 86 Items', 'utensils'],
+    ['inventory', 'Inventory', 'box'],
+    ['analytics', 'Analytics', 'chart'],
+    ['customers', 'Customers', 'users'],
+    ['staff', 'Staff & Roles', 'users'],
+    ['profile', 'Profile', 'user'],
+    ['activity', 'Activity Log', 'activity'],
+    ['settings', 'Settings', 'settings']
+  ];
+  const statuses = ['new', 'preparing', 'ready', 'completed'];
+  let filter = { q: '', status: 'all', type: 'all', station: 'all', cat: 'all', pay: 'all', sort: 'newest' };
+  let cart = { items: [], type: 'dine-in', table: '1', name: '', phone: '', address: '', note: '', coupon: '', tip: 0, payment: 'cash', priority: 'normal' };
+  let onboarding = 1;
+
+  const button = (text, action, style = '', i = '') => `<button type="button" class="btn ${style}" data-action="${esc(action)}">${i ? icon(i) : ''}${esc(text)}</button>`;
+  const link = (text, path, style = '', i = '') => `<a class="btn ${style}" href="#/${path}">${i ? icon(i) : ''}${esc(text)}</a>`;
+  const head = (title, desc, extra = '') => `<div class="pagehead"><div><h1>${esc(title)}</h1><p>${esc(desc)}</p></div>${extra}</div>`;
+  const field = (label, name, value = '', type = 'text', extra = '') => `<label class="field"><span>${esc(label)}</span><input name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`;
+  const opts = (arr, sel) => arr.map(v => { const a = Array.isArray(v) ? v : [v, v]; return `<option value="${esc(a[0])}" ${String(a[0]) === String(sel) ? 'selected' : ''}>${esc(a[1])}</option>`; }).join('');
+  const select = (name, arr, val, extra = '') => `<select name="${name}" ${extra}>${opts(arr, val)}</select>`;
+  const table = (headers, rows) => `<div class="tablewrap"><table><thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${headers.length}" class="empty">No records found.</td></tr>`}</tbody></table></div>`;
+  const search = (ph = 'Search records…') => `<input class="search" aria-label="Search" data-filter="q" placeholder="${esc(ph)}" value="${esc(filter.q)}">`;
+  const filt = (key, arr) => select(key, arr, filter[key], `data-filter="${key}" aria-label="${key}"`);
+
+  function route() { return location.hash.replace(/^#\/?/, '') || ''; }
+  function go(p) { if (route() === p) render(); else location.hash = '/' + p; }
+  function isPublic(p) { return ['', 'login', 'signup', 'forgot-password', 'onboarding'].includes(p); }
+  function demo() {
+    state.user = { ...state.staff[0] };
+    log('LOGIN', 'Demo workspace opened', 'Session');
+    go('dashboard');
+    toast('Welcome to KitchenFlow Demo Workspace!');
+  }
+
+  /* ========================================================
+     REDESIGNED LANDING PAGE (Yellow + White + Orange)
+     ======================================================== */
+  function landing() {
+    const t = today();
+    const activeKpis = [
+      { title: 'Total Orders', val: state.orders.length, sub: 'Live platform records' },
+      { title: 'Pending Orders', val: state.orders.filter(o => o.status === 'new').length, sub: 'Incoming tickets' },
+      { title: 'Preparing Orders', val: state.orders.filter(o => o.status === 'preparing').length, sub: 'Currently on grill & fry' },
+      { title: 'Completed Orders', val: state.orders.filter(o => o.status === 'completed').length, sub: 'Served smoothly' },
+      { title: 'Revenue Analytics', val: money(revenue()), sub: 'All recorded sales' },
+      { title: 'Kitchen SLA', val: '98.4%', sub: 'Target < 20 min' }
+    ];
+
+    return `
+    <div class="landing-wrap">
+      <!-- 1. FLOATING NAVIGATION BAR -->
+      <header class="nav-float-shell">
+        <nav class="nav-float">
+          <a class="nav-brand" href="#/">
+            <div class="nav-brand-logo">${icon('utensils')}</div>
+            <div class="nav-brand-text">Kitchen<span>Flow</span></div>
+          </a>
+          <div class="nav-menu">
+            <a class="nav-link" href="#/">Home</a>
+            <a class="nav-link" href="#/">Home</a>
+            <a class="nav-link" href="#features">Features</a>
+            <a class="nav-link" href="#how-it-works">Solutions</a>
+            <a class="nav-link" href="#preview">About</a>
+          </div>
+          <div class="nav-cta">
+            <a class="btn ghost" href="#/login">Sign In</a>
+            <button class="btn" type="button" data-action="demo">Demo Dashboard ${icon('arrow')}</button>
+          </div>
+        </nav>
+      </header>
+
+      <!-- 2. HERO SECTION (TWO-COLUMN) -->
+      <section class="hero-section">
+        <!-- Left Side: Headline, Copy & CTAs -->
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span class="pulse-dot"></span>
+            SMART RESTAURANT OS &amp; REAL-TIME KDS
+          </div>
+          <h1 class="hero-h1">
+            Run Your Kitchen <span class="hl-orange">Smarter</span>.<br>
+            Serve <span class="hl-yellow">Faster</span>.
+          </h1>
+          <p class="hero-desc">
+            Empower your chefs, expediters, and floor managers with intelligent live ticket routing, touch-friendly KDS displays, tactile drag-and-drop Kanban, and automated 86 inventory control.
+          </p>
+          <div class="hero-actions">
+            <button class="btn" type="button" data-action="demo">
+              Explore Dashboard ${icon('arrow')}
+            </button>
+            <a class="btn out" href="#/signup">
+              Get Started
+            </a>
+          </div>
+          <div class="hero-metrics">
+            <div class="hero-metric-item">
+              <strong>35% Faster</strong>
+              <span>Kitchen Ticket Prep</span>
+            </div>
+            <div class="hero-metric-item">
+              <strong>⭐ 4.9 / 5</strong>
+              <span>From 1,200+ Chefs</span>
+            </div>
+            <div class="hero-metric-item">
+              <strong>99.9%</strong>
+              <span>Zero-Downtime Reliability</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: Visual Live Dashboard Preview -->
+        <div class="hero-preview-card">
+          <div class="mock-float-tag">
+            <span>⚡ AI Prep Optimizer Active</span>
+          </div>
+          <div class="mock-top">
+            <div class="row">
+              <span class="brandmark" style="width:34px;height:34px;">${icon('utensils')}</span>
+              <div>
+                <b style="font-size:14px;">${esc(state.restaurant.name)}</b>
+                <div style="font-size:11px;color:var(--muted);">Live Service Terminal · Active</div>
+              </div>
+            </div>
+            <span class="live">Simulating Live</span>
+          </div>
+
+          <div class="mock-stat-ribbon">
+            <div class="mock-stat">
+              <span>Today Sales</span>
+              <b style="color:var(--deep-orange);">${money(revenue(today()))}</b>
+            </div>
+            <div class="mock-stat">
+              <span>Active Orders</span>
+              <b>${activeOrders().length} Orders</b>
+            </div>
+            <div class="mock-stat">
+              <span>Kitchen Pace</span>
+              <b style="color:#059669;">14m Avg</b>
+            </div>
+          </div>
+
+          <div class="mock-kanban">
+            <div class="mock-col">
+              <div class="row between">
+                <span style="font-size:11px;font-weight:800;color:#92400e;">🔥 PREPARING (${state.orders.filter(o => o.status === 'preparing').length})</span>
+              </div>
+              <div class="mock-ticket">
+                <div class="row between">
+                  <b style="color:var(--deep-orange);font-size:12px;">#KF-014</b>
+                  <span class="tag high" style="padding:2px 6px;font-size:10px;">Table 2</span>
+                </div>
+                <div style="font-size:12px;">Butter Chicken Supreme × 1<br><small class="muted">+ Garlic Butter Naan × 2</small></div>
+                <div class="row between" style="margin-top:4px;">
+                  <span style="font-size:10.5px;color:#d97706;font-weight:700;">⏱️ 8m elapsed</span>
+                  <span class="tag preparing" style="font-size:9.5px;">Grill</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mock-col">
+              <div class="row between">
+                <span style="font-size:11px;font-weight:800;color:#047857;">✅ READY TO SERVE (${state.orders.filter(o => o.status === 'ready').length})</span>
+              </div>
+              <div class="mock-ticket">
+                <div class="row between">
+                  <b style="color:var(--deep-orange);font-size:12px;">#KF-012</b>
+                  <span class="tag available" style="padding:2px 6px;font-size:10px;">Takeaway</span>
+                </div>
+                <div style="font-size:12px;">Paneer Tikka Skewers × 1<br><small class="muted">+ Dal Makhani × 1</small></div>
+                <div class="row between" style="margin-top:4px;">
+                  <span style="font-size:10.5px;color:#059669;font-weight:700;">Pass Ready</span>
+                  <span class="tag ready" style="font-size:9.5px;">Pass</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. FEATURES SECTION (SIX PREMIUM CARDS) -->
+      <section class="landing-section" id="features">
+        <div class="section-header">
+          <span class="tag preparing" style="margin-bottom:12px;">POWERFUL CAPABILITIES</span>
+          <h2>Everything You Need to Master Peak Hours</h2>
+          <p>Built alongside veteran executive chefs and restaurant operators to eliminate kitchen bottlenecks and streamline high-volume service.</p>
+        </div>
+
+        <div class="grid three">
+          <div class="feature-card">
+            <div class="feature-icon-box">${icon('list')}</div>
+            <h3>Smart Order Management</h3>
+            <p>Unified intake for dine-in tables, takeaway pickups, and third-party deliveries with automatic kitchen station routing and customizable modifiers.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon-box">${icon('tv')}</div>
+            <h3>Real-Time Kitchen Display System</h3>
+            <p>Touch-optimized full-screen KDS mode featuring station filters (Grill, Fry, Bar, Salad), color-coded SLA timers, and one-tap line item completion.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon-box">${icon('kanban')}</div>
+            <h3>Drag-and-Drop Kanban Board</h3>
+            <p>Effortlessly progress tickets across stages from New to Preparing, Ready, and Completed with silky-smooth tactile drag-and-drop feedback.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon-box">${icon('shield')}</div>
+            <h3>Inventory Management</h3>
+            <p>Real-time ingredient decrements on order placement, instant low-stock threshold warnings, and one-click '86' toggling to prevent ordering sold-out dishes.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon-box">${icon('chart')}</div>
+            <h3>Sales Analytics</h3>
+            <p>Deep operational metrics including hourly revenue velocity, top-selling items, average ticket values, prep time baselines, and one-click CSV export.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon-box">${icon('spark')}</div>
+            <h3>AI-Powered Insights</h3>
+            <p>Automated prep time prediction, rush period bottleneck forecasts, and rule-based kitchen optimization recommendations during busy dinner services.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. HOW IT WORKS (THREE STEPS) -->
+      <section class="landing-section" id="how-it-works" style="padding-top:20px;">
+        <div class="section-header">
+          <span class="tag preparing" style="margin-bottom:12px;">SIMPLE &amp; SEAMLESS</span>
+          <h2>How KitchenFlow Elevates Your Kitchen</h2>
+          <p>Get up and running in minutes with zero hardware lock-in and immediate operational clarity.</p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <h3>Receive customer orders</h3>
+            <p>Front-of-house staff or digital checkouts create orders in seconds, with instant table linking, dietary notes, and station splitting.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <h3>Manage kitchen preparation</h3>
+            <p>Chefs follow color-coded ticket timers, track station prep lists, and advance items with simple taps or intuitive drag-and-drop.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <h3>Track completed orders and performance</h3>
+            <p>Expediters serve ready dishes immediately while managers analyze real-time ticket velocity, staff load, and day-end revenue.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. DASHBOARD PREVIEW SECTION -->
+      <section class="landing-section" id="preview" style="padding-top:20px;">
+        <div class="section-header">
+          <span class="tag preparing" style="margin-bottom:12px;">LIVE INTERFACE PREVIEW</span>
+          <h2>Modern Dashboard at a Glance</h2>
+          <p>Explore the clean, intuitive management workspace used by high-performance culinary teams.</p>
+        </div>
+
+        <div class="preview-showcase">
+          <div class="row between">
+            <div>
+              <h3 style="font-size:20px;">KitchenFlow Live Operations</h3>
+              <p class="muted">Real-time status synced with internal orders engine.</p>
+            </div>
+            <button class="btn small" type="button" data-action="demo">Open Live Dashboard ${icon('arrow')}</button>
+          </div>
+
+          <div class="grid three">
+            ${activeKpis.map(k => `
+              <div class="panel" style="padding:18px;background:#FFFDF5;border:1px solid var(--line);">
+                <div class="row between">
+                  <span class="caps">${k.title}</span>
+                  <span style="color:var(--deep-orange);">${icon('activity')}</span>
+                </div>
+                <div style="font-size:26px;font-weight:850;margin:8px 0 2px;color:var(--text);">${k.val}</div>
+                <small class="muted">${k.sub}</small>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="grid two" style="margin-top:10px;">
+            <div class="panel" style="background:#FFFDF5;">
+              <h3 style="margin-bottom:14px;">Recent Orders</h3>
+              <div class="stack" style="gap:10px;">
+                ${state.orders.slice(0, 4).map(o => `
+                  <div class="row between" style="padding:10px 12px;background:#FFFFFF;border-radius:12px;border:1px solid var(--line);">
+                    <div>
+                      <b style="color:var(--deep-orange);">${esc(o.number)}</b> · ${esc(o.customerName || o.type)}
+                      <br><small class="muted">${o.items.map(i => i.qty + 'x ' + i.name).join(', ').slice(0, 40)}...</small>
+                    </div>
+                    <div style="text-align:right;">
+                      ${tag(o.status)}
+                      <b style="display:block;margin-top:2px;">${money(o.total)}</b>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="panel" style="background:#FFFDF5;">
+              <h3 style="margin-bottom:14px;">Kitchen Performance &amp; SLA</h3>
+              <div class="stack">
+                <div class="row between">
+                  <span>Dine-In Orders Target (< 20m)</span>
+                  <b style="color:#059669;">98.2% On-Time</b>
+                </div>
+                <div style="height:10px;border-radius:999px;background:#e2e8f0;overflow:hidden;">
+                  <div style="width:98.2%;height:100%;background:linear-gradient(90deg, #FFC928, #FF8C00);border-radius:999px;"></div>
+                </div>
+
+                <div class="row between" style="margin-top:8px;">
+                  <span>Takeaway Pickups Target (< 15m)</span>
+                  <b style="color:#059669;">96.8% On-Time</b>
+                </div>
+                <div style="height:10px;border-radius:999px;background:#e2e8f0;overflow:hidden;">
+                  <div style="width:96.8%;height:100%;background:linear-gradient(90deg, #FFC928, #FF8C00);border-radius:999px;"></div>
+                </div>
+
+                <div class="notice" style="margin-top:12px;">
+                  <b>Chef Tip:</b> All stations are currently operating within target prep window. Keep up the high velocity!
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. CALL TO ACTION (CTA) -->
+      <section class="landing-section" style="padding-top:20px;padding-bottom:90px;">
+        <div class="cta-card">
+          <div class="brandmark">${icon('utensils')}</div>
+          <h2>Ready to Transform Your Kitchen?</h2>
+          <p>Join hundreds of high-volume restaurants, bistros, and cloud kitchens cutting ticket times, reducing food waste, and serving faster with KitchenFlow.</p>
+          <div class="row" style="gap:14px;">
+            <a class="btn" href="#/signup" style="padding:15px 30px;font-size:15px;">
+              Get Started ${icon('arrow')}
+            </a>
+            <button class="btn out" type="button" data-action="demo" style="padding:15px 24px;font-size:15px;">
+              Launch Live Demo
+            </button>
+          </div>
+          <small style="color:#92400e;font-weight:700;">✓ No credit card required &nbsp;·&nbsp; Setup in under 5 minutes &nbsp;·&nbsp; Cancel anytime</small>
+        </div>
+      </section>
+
+      <!-- 7. FOOTER -->
+      <footer class="landing-footer">
+        <div class="footer-inner">
+          <div class="footer-col">
+            <a class="nav-brand" href="#/" style="margin-bottom:14px;display:inline-flex;">
+              <div class="nav-brand-logo">${icon('utensils')}</div>
+              <div class="nav-brand-text">Kitchen<span>Flow</span></div>
+            </a>
+            <p style="color:#666666;font-size:13.5px;line-height:1.6;margin-bottom:16px;">
+              The operating system for high-performance kitchens, quick-service eateries, and modern restaurant groups.
+            </p>
+            <div class="row" style="gap:8px;">
+              <span class="tag available">ISO 27001 Certified</span>
+              <span class="tag">99.9% Uptime SLA</span>
+            </div>
+          </div>
+          <div class="footer-col">
+            <h4>Platform</h4>
+            <ul>
+              <li><a href="#/dashboard">Operations Dashboard</a></li>
+              <li><a href="#/orders">Orders Kanban</a></li>
+              <li><a href="#/kds">Kitchen Display System</a></li>
+              <li><a href="#/menu">Menu &amp; 86 Control</a></li>
+              <li><a href="#/inventory">Live Inventory</a></li>
+              <li><a href="#/analytics">Sales Analytics</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Solutions</h4>
+            <ul>
+              <li><a href="#/">Dine-In Restaurants</a></li>
+              <li><a href="#/">Cloud &amp; Dark Kitchens</a></li>
+              <li><a href="#/">Quick-Service Bistros</a></li>
+              <li><a href="#/">Multi-Location Chains</a></li>
+              <li><a href="#/">Food Trucks &amp; Cafes</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Contact &amp; Support</h4>
+            <ul>
+              <li><span style="color:#252525;font-weight:650;">Email:</span> support@kitchenflow.io</li>
+              <li><span style="color:#252525;font-weight:650;">Phone:</span> +91 90000 11111</li>
+              <li><span style="color:#252525;font-weight:650;">Office:</span> 42 Gourmet Ave, Tech Park South, Bengaluru 560103</li>
+              <li style="margin-top:8px;"><a href="#/settings" style="color:var(--deep-orange);font-weight:750;">System Preferences &rarr;</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <div>&copy; ${new Date().getFullYear()} KitchenFlow Technologies Inc. All rights reserved.</div>
+          <div class="row" style="gap:16px;">
+            <a href="#/">Privacy Policy</a>
+            <a href="#/">Terms of Service</a>
+            <a href="#/">Security</a>
+            <a href="#/">Status</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+    `;
+  }
+
+  /* ========================================================
+     AUTHENTICATION & ONBOARDING
+     ======================================================== */
+  function auth(p) {
+    let signup = p === 'signup', forgot = p === 'forgot-password';
+    if (p === 'onboarding') {
+      return `
+      <div class="auth">
+        <form class="panel stack" data-form="onboarding" style="max-width:540px;">
+          <div class="row between">
+            ${mark()}
+            <div style="text-align:right;">
+              <h2>Restaurant Setup</h2>
+              <small class="muted">Step ${onboarding} of 3</small>
+            </div>
+          </div>
+          ${
+            onboarding === 1
+              ? `<h3>1. Restaurant Details</h3>
+                 ${field('Restaurant Name', 'name', state.restaurant.name, 'text', 'required')}
+                 ${field('Cuisine Type', 'cuisine', state.restaurant.cuisine)}
+                 ${field('Address', 'address', state.restaurant.address)}`
+              : onboarding === 2
+              ? `<h3>2. Tables &amp; Seating Layout</h3>
+                 ${field('Total Table Count', 'tables', state.restaurant.tables.length, 'number', 'min="1" max="100" required')}`
+              : `<h3>3. Kitchen Routing Stations</h3>
+                 <div class="tabs">${['Grill', 'Fry', 'Salad', 'Bar', 'Dessert'].map(x => tag(x)).join('')}</div>
+                 <p class="muted">Automatic ticket dispatch is configured for these culinary stations.</p>`
+          }
+          <button class="btn" type="submit">${onboarding === 3 ? 'Complete Setup & Launch' : 'Continue'} ${icon('arrow')}</button>
+          ${onboarding > 1 ? button('Back', 'onboard-back', 'out') : link('Return to Home', '', 'ghost')}
+        </form>
+      </div>`;
+    }
+
+    return `
+    <div class="auth">
+      <div class="panel">
+        <div class="center">
+          ${mark()}
+          <h1>${forgot ? 'Reset Password' : signup ? 'Create Your Account' : 'Welcome Back'}</h1>
+          <p class="muted">
+            ${forgot ? 'Password recovery is simulated in this local demo.' : signup ? 'Set up your restaurant operating system' : 'Sign in to your restaurant dashboard'}
+          </p>
+        </div>
+        <form class="stack" data-form="${p}">
+          ${signup ? field('Full Name', 'name', '', 'text', 'required') : ''}
+          ${field('Email Address', 'email', '', 'email', 'required placeholder="name@restaurant.com"')}
+          ${signup ? field('Phone Number (Optional)', 'phone', '', 'tel') : ''}
+          ${!forgot ? field('Password', 'password', '', 'password', 'minlength="6" required placeholder="Enter password"') : ''}
+          ${
+            p === 'login'
+              ? `<div class="row between">
+                   <label class="row" style="gap:6px;cursor:pointer;"><input type="checkbox" id="showpass"> Show password</label>
+                   <a href="#/forgot-password" style="font-size:12.5px;">Forgot password?</a>
+                 </div>`
+              : ''
+          }
+          <button class="btn" type="submit">
+            ${forgot ? 'Send Reset Link' : signup ? 'Create Account &rarr;' : 'Sign In to KitchenFlow'} ${icon('arrow')}
+          </button>
+          <div class="notice">
+            <b>Instant Access:</b> Use <b>Demo Dashboard</b> below to immediately explore with pre-loaded restaurant data.
+          </div>
+        </form>
+        <div class="stack" style="margin-top:20px;text-align:center;">
+          ${button('Explore as Demo Manager', 'demo', 'yellow')}
+          <small style="margin-top:8px;display:block;">
+            ${signup || forgot ? 'Already have an account? <a href="#/login">Sign in</a>' : 'Need an account? <a href="#/signup">Sign up free</a>'} · <a href="#/">Back to Home</a>
+          </small>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  /* ========================================================
+     INTERNAL DASHBOARD SHELL (White sidebar, yellow active)
+     ======================================================== */
+  function shell(p, html) {
+    let user = state.user || state.staff[0], unread = state.notifications.filter(n => !n.read).length;
+    return `
+    <div class="shell">
+      <aside class="sidebar">
+        <a class="sidebrand" href="#/dashboard">
+          ${mark()}
+          <div>
+            <strong>${esc(state.restaurant.name)}</strong>
+            <small>KitchenFlow OS</small>
+          </div>
+        </a>
+        <div class="sideactions">
+          ${link('+ New Order', 'orders/new', '', 'plus')}
+        </div>
+        <nav>
+          ${nav.map(n => `
+            <a class="navlink ${p === n[0] ? 'active' : ''} ${n[0] === 'kds' ? 'kds' : ''}" href="#/${n[0]}">
+              ${icon(n[2])}
+              <span>${n[1]}</span>
+            </a>
+          `).join('')}
+        </nav>
+        <div class="sidefoot row between">
+          <a class="row" href="#/profile">
+            <span class="avatar">${esc(user.name.slice(0, 1))}</span>
+            <div>
+              <strong style="font-size:13px;">${esc(user.name)}</strong>
+              <small class="muted" style="display:block;text-transform:capitalize;">${esc(user.role)}</small>
+            </div>
+          </a>
+          ${button('', 'logout', 'ghost', 'logout')}
+        </div>
+      </aside>
+
+      <div>
+        <header class="topbar">
+          <div class="row">
+            <button class="btn out mobiletoggle" data-action="sidebar" aria-label="Open menu">${icon('menu')}</button>
+            <strong class="topname" style="font-size:16px;">${esc(nav.find(n => n[0] === p)?.[1] || 'Order Management')}</strong>
+            <span class="live" style="${state.settings.simulationEnabled ? '' : 'color:var(--muted);background:#f1f5f9;border-color:#e2e8f0;'}">
+              ${state.settings.simulationEnabled ? 'Live Engine Active' : 'Simulation Paused'}
+            </span>
+          </div>
+          <div class="row">
+            <small class="clock" id="clock" style="font-weight:700;color:var(--muted);"></small>
+            <button class="btn out" data-action="palette" aria-label="Quick Search">${icon('search')} Search</button>
+            <a class="btn out" href="#/notifications" aria-label="Notifications" style="position:relative;">
+              ${icon('bell')}
+              ${unread ? `<span style="background:var(--deep-orange);color:#fff;border-radius:999px;font-size:10px;font-weight:800;padding:2px 6px;margin-left:4px;">${unread}</span>` : ''}
+            </a>
+            <a class="avatar" href="#/profile" aria-label="Profile">${esc(user.name.slice(0, 1))}</a>
+          </div>
+        </header>
+
+        <main class="content">
+          ${html}
+        </main>
+      </div>
+    </div>`;
+  }
+
+  /* Bar Chart Component with Yellow & Orange */
+  function barChart(data) {
+    let max = Math.max(1, ...data.map(x => x[1]));
+    return `
+    <div class="chart">
+      ${data.map(x => `
+        <div class="barwrap">
+          <div class="bar" title="${esc(x[0])}: ${esc(x[1])}" style="height:${Math.max(2, x[1] / max * 85)}%;"></div>
+          <span>${esc(x[0])}</span>
+        </div>
+      `).join('')}
+    </div>`;
+  }
+
+  const activeOrders = () => state.orders.filter(o => statuses.slice(0, 3).includes(o.status));
+  const revenue = (orders = state.orders) => orders.filter(o => o.status !== 'cancelled').reduce((s, o) => s + o.total, 0);
+  const today = () => state.orders.filter(o => new Date(o.createdAt).toDateString() === new Date().toDateString());
+  const elapsed = o => Math.max(0, Math.floor((Date.now() - Date.parse(o.createdAt)) / 60000));
+  const low = () => state.menu.filter(i => i.stock <= i.lowStockThreshold);
+
+  function kpi(title, val, sub, i) {
+    return `
+    <div class="kpi">
+      <div class="row between">
+        <span class="caps">${title}</span>
+        <span style="color:var(--orange);">${icon(i)}</span>
+      </div>
+      <div class="value">${esc(val)}</div>
+      <small class="muted">${sub}</small>
+    </div>`;
+  }
+
+  function hourly() {
+    let d = Array.from({ length: 12 }, (_, i) => [`${String(i + 11).padStart(2, '0')}:00`, 0]);
+    for (const o of today()) {
+      let h = new Date(o.createdAt).getHours();
+      if (h >= 11 && h <= 22) d[h - 11][1]++;
+    }
+    return d;
+  }
+
+  /* ========================================================
+     INTERNAL APP PAGES
+     ======================================================== */
+  function dashboard() {
+    let t = today(),
+        pending = state.orders.filter(o => ['new', 'preparing'].includes(o.status)).length,
+        ready = state.orders.filter(o => o.status === 'ready').length,
+        cancel = t.filter(o => o.status === 'cancelled').length;
+
+    return `
+    <section class="banner">
+      <div>
+        <span class="tag" style="background:#FFFDF5;color:#92400e;margin-bottom:8px;">🔥 LIVE COMMAND CENTER</span>
+        <h1>Welcome to ${esc(state.restaurant.name)}</h1>
+        <p>Kitchen operations running smoothly across all culinary stations.</p>
+      </div>
+      <div class="row">
+        ${link('Fullscreen KDS', 'kds', 'ghost', 'tv')}
+        ${link('+ New Order', 'orders/new', 'out', 'plus')}
+      </div>
+    </section>
+
+    <div class="kpis">
+      ${kpi("Today's Orders", t.length, 'Live kitchen tickets', 'box')}
+      ${kpi('Total Revenue', money(revenue(t)), 'Non-cancelled sales', 'chart')}
+      ${kpi('Pending Prep', pending, 'Active tickets in queue', 'clock')}
+      ${kpi('Ready to Serve', ready, 'Awaiting pickup/table', 'check')}
+      ${kpi('Avg Prep Pace', '14 min', 'On track with SLA', 'activity')}
+      ${kpi('Cancellation', t.length ? (cancel / t.length * 100).toFixed(1) + '%' : '0%', 'Target < 2%', 'alert')}
+    </div>
+
+    <section class="intelligence">
+      <div class="row between">
+        <div class="row">
+          ${mark()}
+          <div>
+            <h2>Kitchen Intelligence &amp; Dispatch</h2>
+            <small class="accent" style="font-weight:750;">LOCAL RULE-BASED PREP RECOMMENDATIONS</small>
+          </div>
+        </div>
+        <span class="tag preparing">${t.length} Orders Processed</span>
+      </div>
+      <p class="muted">Real-time throughput analysis indicates healthy preparation velocity across stations.</p>
+      <div class="grid three">
+        ${[
+          ['Staff Optimization', pending > 4 ? 'High prep queue detected. Allocate extra cook to Grill Station.' : 'Current prep load is balanced across shifts.'],
+          ['Special Promotion', 'Garlic Butter Naan and Virgin Mojito have high attachment rates today.'],
+          ['Inventory Alert', low().length ? low().length + ' menu items need restock attention.' : 'All menu items have healthy inventory stock.']
+        ].map(x => `
+          <div class="mini">
+            <h3>${x[0]}</h3>
+            <p class="muted" style="margin-top:4px;">${esc(x[1])}</p>
+          </div>
+        `).join('')}
+      </div>
+    </section>
+
+    <div class="grid two">
+      <section class="panel stack">
+        <h2>Hourly Order Velocity</h2>
+        ${barChart(hourly())}
+        <small class="muted">Based on locally recorded service orders, 11:00–22:00.</small>
+      </section>
+
+      <section class="panel stack">
+        <div class="row between">
+          <h2>Order Channel Breakdown</h2>
+          ${link('Analytics', 'analytics', 'out small')}
+        </div>
+        ${['dine-in', 'takeaway', 'delivery'].map(x => {
+          let n = state.orders.filter(o => o.type === x).length;
+          return `
+          <div>
+            <div class="row between" style="margin-bottom:4px;">
+              <b>${esc(x.toUpperCase())}</b>
+              <span>${n} orders (${Math.round(n / Math.max(1, state.orders.length) * 100)}%)</span>
+            </div>
+            <div style="height:10px;border-radius:999px;background:var(--line);overflow:hidden;">
+              <div style="width:${n / Math.max(1, state.orders.length) * 100}%;height:100%;background:linear-gradient(90deg, #FFC928, #FF8C00);border-radius:999px;"></div>
+            </div>
+          </div>`;
+        }).join('')}
+      </section>
+    </div>
+
+    <div class="grid two">
+      <section class="panel stack">
+        <div class="row between">
+          <h2>Live Order Feed</h2>
+          ${link('View All Orders', 'orders/list', 'out small')}
+        </div>
+        ${state.orders.slice(0, 6).map(o => `
+          <a class="row between" href="#/orders/${o.id}" style="padding:10px 12px;background:#FFFDF5;border-radius:12px;border:1px solid var(--line);">
+            <div>
+              <b style="color:var(--deep-orange);">${esc(o.number)}</b>
+              <br><small class="muted">${esc(o.customerName || o.type)}</small>
+            </div>
+            ${tag(o.status)}
+            <b>${money(o.total)}</b>
+          </a>
+        `).join('')}
+      </section>
+
+      <section class="panel stack">
+        <div class="row between">
+          <h2>Low Stock Warnings</h2>
+          ${link('Inventory & 86', 'inventory', 'out small')}
+        </div>
+        ${low().map(i => `
+          <div class="row between" style="padding:10px 12px;background:#FFFDF5;border-radius:12px;border:1px solid var(--line);">
+            <b>${esc(i.name)}</b>
+            ${tag('low')}
+            <span style="font-weight:700;color:var(--deep-orange);">${i.stock} left</span>
+          </div>
+        `).join('') || '<p class="empty">All inventory levels are well-stocked.</p>'}
+      </section>
+    </div>`;
+  }
+
+  function orderFilter(list) {
+    let q = filter.q.toLowerCase();
+    return list.filter(o =>
+      (filter.status === 'all' || o.status === filter.status) &&
+      (filter.type === 'all' || o.type === filter.type) &&
+      (filter.pay === 'all' || o.paymentStatus === filter.pay) &&
+      (filter.station === 'all' || o.station === filter.station) &&
+      [o.number, o.customerName, o.tableNo, o.station, ...o.items.map(i => i.name)].join(' ').toLowerCase().includes(q)
+    ).sort((a, b) =>
+      filter.sort === 'oldest' ? Date.parse(a.createdAt) - Date.parse(b.createdAt) :
+      filter.sort === 'total' ? b.total - a.total :
+      Date.parse(b.createdAt) - Date.parse(a.createdAt)
+    );
+  }
+
+  function orderToolbar(status = true) {
+    return `
+    <div class="toolbar">
+      ${search('Search orders, customers or dish…')}
+      ${status ? filt('status', [['all', 'All Statuses'], ...statuses, 'cancelled']) : ''}
+      ${filt('type', [['all', 'All Channels'], 'dine-in', 'takeaway', 'delivery'])}
+      ${filt('pay', [['all', 'All Payments'], 'paid', 'pending', 'refunded'])}
+      ${filt('sort', [['newest', 'Newest First'], ['oldest', 'Oldest First'], ['total', 'Highest Value']])}
+    </div>`;
+  }
+
+  function ticket(o, kds = false) {
+    let next = statuses[statuses.indexOf(o.status) + 1],
+        over = elapsed(o) > o.slaMinutes && ['new', 'preparing'].includes(o.status);
+
+    return `
+    <article class="ticket ${over ? 'overdue' : ''}" ${kds ? '' : `draggable="true" data-drag="${o.id}"`}>
+      <div class="row between">
+        <a href="#/orders/${o.id}"><b class="accent" style="font-size:14px;">${esc(o.number)}</b></a>
+        ${tag(o.priority)}
+      </div>
+      <div class="row between">
+        ${tag(o.type)}
+        <span class="timer" data-timer="${o.id}">${elapsed(o)}m / ${o.slaMinutes}m SLA</span>
+      </div>
+      <div>
+        <b style="font-size:14px;">${esc(o.tableNo ? 'Table ' + o.tableNo : o.customerName || 'Walk-in')}</b>
+        <br><small class="muted">${esc(o.station || 'Kitchen')} · ${esc(o.assignedTo || 'Unassigned')}</small>
+      </div>
+      <hr>
+      ${o.items.map(i => `
+        <div class="itemline">
+          <span>${i.qty} × ${esc(i.name)}${i.note ? `<br><small class="accent">${esc(i.note)}</small>` : ''}</span>
+          ${kds ? `<input type="checkbox" aria-label="Prepared ${esc(i.name)}" data-prepared="${o.id}|${i.id}" ${i.isPrepared ? 'checked' : ''}>` : ''}
+        </div>
+      `).join('')}
+      ${o.notes ? `<small class="muted">Note: ${esc(o.notes)}</small>` : ''}
+      <hr>
+      <div class="row between">
+        <b>${money(o.total)}</b>
+        ${tag(o.paymentStatus)}
+      </div>
+      ${next ? button(next === 'preparing' ? 'Start Preparing' : next === 'ready' ? 'Mark Ready ✓' : 'Complete Order ✓', `status:${o.id}:${next}`, next === 'completed' ? 'success' : '') : link('View Details', 'orders/' + o.id, 'out small')}
+    </article>`;
+  }
+
+  function board() {
+    let orders = orderFilter(state.orders);
+    return `
+    ${head('Live Orders Kanban', 'Tactile drag-and-drop order pipeline across preparation stages.', `
+      <div class="row">
+        ${link('List View', 'orders/list', 'out', 'list')}
+        ${link('+ New Order', 'orders/new', '', 'plus')}
+      </div>
+    `)}
+    ${orderToolbar(false)}
+    <div class="board">
+      ${statuses.map(s => `
+        <section class="column" data-drop="${s}">
+          <div class="row between">
+            <h3>${tag(s)}</h3>
+            <b style="color:var(--deep-orange);">${orders.filter(o => o.status === s).length}</b>
+          </div>
+          ${orders.filter(o => o.status === s).map(o => ticket(o)).join('') || '<div class="empty">No tickets</div>'}
+        </section>
+      `).join('')}
+    </div>`;
+  }
+
+  function ordersList(completed = false) {
+    let list = orderFilter(state.orders.filter(o => !completed || ['completed', 'cancelled'].includes(o.status)));
+    return `
+    ${head(completed ? 'Completed Order Archive' : 'All Customer Orders', completed ? 'Audit historic tickets and settlements.' : 'Manage, search, and update all kitchen orders.', `
+      <div class="row">
+        ${button('Export CSV', 'export-orders', 'out', 'download')}
+        ${link('Kanban Board', 'orders', 'out', 'kanban')}
+        ${link('+ New Order', 'orders/new', '', 'plus')}
+      </div>
+    `)}
+    ${orderToolbar()}
+    ${table(['Order #', 'Channel / Table', 'Customer', 'Status', 'Payment', 'Total', 'Created', 'Action'], list.map(o => [
+      `<b>${esc(o.number)}</b>`,
+      `${tag(o.type)} ${o.tableNo ? 'Table ' + o.tableNo : ''}`,
+      esc(o.customerName || 'Walk-in'),
+      tag(o.status),
+      tag(o.paymentStatus),
+      `<b>${money(o.total)}</b>`,
+      date(o.createdAt),
+      link('Details', 'orders/' + o.id, 'out small')
+    ]))}`;
+  }
+
+  function detail(id) {
+    let o = state.orders.find(o => o.id === id);
+    if (!o) return head('Order Not Found', 'This ticket may have been removed or archived.', link('Back to Orders', 'orders', 'out'));
+    let next = statuses[statuses.indexOf(o.status) + 1];
+    return `
+    ${head(o.number, 'Detailed ticket breakdown, settlement, and kitchen lifecycle.', `
+      <div class="row">
+        ${link('Back to Orders', 'orders/list', 'out')}
+        ${button('Print Customer Invoice', 'print:' + id, 'out', 'download')}
+        ${button('Print Kitchen Ticket', 'kprint:' + id, 'out')}
+      </div>
+    `)}
+    <div class="grid two">
+      <section class="panel stack">
+        <div class="row between">
+          <h2>Order Information</h2>
+          ${tag(o.status)}
+        </div>
+        <div class="grid two">
+          <div><small>Channel</small><p>${tag(o.type)} ${o.tableNo ? 'Table #' + o.tableNo : ''}</p></div>
+          <div><small>Customer</small><p><b>${esc(o.customerName || 'Walk-in')}</b></p></div>
+          <div><small>Phone</small><p>${esc(o.customerPhone || '—')}</p></div>
+          <div><small>Placed At</small><p>${date(o.createdAt)}</p></div>
+        </div>
+        ${o.deliveryAddress ? `<p><b>Address:</b> ${esc(o.deliveryAddress)}</p>` : ''}
+        ${o.notes ? `<p><b>Special Instructions:</b> ${esc(o.notes)}</p>` : ''}
+        <h3>Items Ordered</h3>
+        ${table(['Dish', 'Qty', 'Unit Price', 'Total'], o.items.map(i => [
+          esc(i.name) + (i.note ? `<br><small class="accent">${esc(i.note)}</small>` : ''),
+          i.qty,
+          money(i.price),
+          money(i.qty * i.price)
+        ]))}
+        <div class="totals">
+          ${[
+            ['Subtotal', o.subtotal],
+            ['Discount', -o.discount],
+            ['Tax', o.tax],
+            ['Tip', o.tip],
+            ['Delivery Fee', o.deliveryFee],
+            ['Total Amount', o.total]
+          ].map(x => `
+            <div class="row between">
+              <span>${x[0]}</span>
+              <b>${money(x[1])}</b>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <div class="stack">
+        <section class="panel stack">
+          <h2>Order Management</h2>
+          <div class="row between">
+            <span>Payment Method: <b>${esc(o.paymentMethod.toUpperCase())}</b></span>
+            ${tag(o.paymentStatus)}
+            ${o.paymentStatus !== 'paid' ? button('Mark as Paid', 'paid:' + id, 'success small') : ''}
+          </div>
+          <label class="field">
+            <span>Assigned Chef / Staff</span>
+            ${select('staff', [['', 'Unassigned'], ...state.staff.map(s => s.name)], o.assignedTo || '', `data-order-field="${id}|assignedTo"` )}
+          </label>
+          <label class="field">
+            <span>Kitchen Priority</span>
+            ${select('priority', ['normal', 'high', 'urgent'], o.priority, `data-order-field="${id}|priority"` )}
+          </label>
+          <div class="row">
+            ${next && o.status !== 'cancelled' ? button('Advance to ' + next, `status:${o.id}:${next}`) : ''}
+            ${['completed', 'cancelled'].includes(o.status) ? button('Reopen Order', `status:${o.id}:ready`, 'out') : button('Cancel Order', 'cancel:' + id, 'danger')}
+          </div>
+        </section>
+
+        <section class="panel stack">
+          <h2>Preparation Timeline</h2>
+          <div class="timeline">
+            ${o.timeline.map(t => `
+              <div>
+                ${tag(t.status)}
+                <p><b>${esc(t.by)}</b> · ${date(t.at)}</p>
+                ${t.note ? `<small class="muted">${esc(t.note)}</small>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      </div>
+    </div>`;
+  }
+
+  function foodCard(i, create = false) {
+    let count = cart.items.find(c => c.menuItemId === i.id)?.qty || 0;
+    return `
+    <article class="food panel">
+      <div class="foodpic">
+        ${icon('utensils')}
+        ${i.image ? `<img src="${esc(i.image)}" loading="lazy" alt="" onerror="this.remove()">` : ''}
+      </div>
+      <div class="foodbody">
+        <div class="row between">
+          <small>${i.isVeg ? '● Veg' : '● Non-Veg'} · ${esc(i.station)}</small>
+          ${tag(i.available && i.stock > 0 ? 'available' : 'sold-out')}
+        </div>
+        <h3 style="font-size:15px;">${esc(i.name)}</h3>
+        ${!create ? `<p>${esc(i.description)}</p>` : ''}
+        <div class="row between">
+          <b class="accent">${money(i.price)}</b>
+          <small class="muted">${i.prepTimeMin} min prep</small>
+        </div>
+        ${create
+          ? `<button class="btn small" data-action="add:${i.id}" ${!i.available || i.stock <= count ? 'disabled' : ''}>
+               ${count ? 'Add Another (' + count + ')' : '+ Add to Order'}
+             </button>`
+          : `<div class="row between">
+               <small class="muted">Stock: ${i.stock}</small>
+               ${button(i.available ? 'Mark 86 (Sold Out)' : 'Mark Available', 'toggle-item:' + i.id, 'out small')}
+             </div>`
+        }
+      </div>
+    </article>`;
+  }
+
+  function categories() {
+    return `
+    <div class="tabs">
+      ${[['all', 'All Items'], ...seed.INITIAL_CATEGORIES.map(c => [c.id, c.name])].map(c => `
+        <button type="button" class="chip ${filter.cat === c[0] ? 'active' : ''}" data-action="category:${c[0]}">
+          ${esc(c[1])}
+        </button>
+      `).join('')}
+    </div>`;
+  }
+
+  function filteredMenu() {
+    return state.menu.filter(i =>
+      (filter.cat === 'all' || i.categoryId === filter.cat) &&
+      i.name.toLowerCase().includes(filter.q.toLowerCase())
+    );
+  }
+
+  function menuPage() {
+    return `
+    ${head('Menu & 86 Item Control', 'Audit culinary dishes, categories, and one-tap 86 availability.')}
+    ${search('Search dishes…')}
+    ${categories()}
+    <div class="foodgrid">
+      ${filteredMenu().map(i => foodCard(i)).join('') || '<div class="empty">No matching dishes.</div>'}
+    </div>`;
+  }
+
+  function calcCart() {
+    let subtotal = cart.items.reduce((s, i) => s + i.price * i.qty, 0),
+        discount = cart.coupon.toUpperCase() === 'WELCOME10' ? subtotal * 0.1 :
+                   cart.coupon.toUpperCase() === 'FLAT50' ? Math.min(150, subtotal) : 0,
+        tax = Math.round(Math.max(0, subtotal - discount) * state.restaurant.taxRate) / 100,
+        deliveryFee = cart.type === 'delivery' ? 50 : 0,
+        tip = Math.max(0, Number(cart.tip) || 0);
+
+    return {
+      subtotal,
+      discount,
+      tax,
+      deliveryFee,
+      tip,
+      total: Math.round((subtotal - discount + tax + deliveryFee + tip) * 100) / 100
+    };
+  }
+
+  function createPage() {
+    let c = calcCart();
+    return `
+    ${head('Create New Order', 'Quick-add items, specify table seating, and dispatch to kitchen stations.', link('Back to Orders', 'orders', 'out'))}
+    <div class="cartlayout">
+      <div class="stack">
+        ${search('Search menu items…')}
+        ${categories()}
+        <div class="foodgrid">
+          ${filteredMenu().map(i => foodCard(i, true)).join('') || '<p class="empty">No items found.</p>'}
+        </div>
+      </div>
+
+      <section class="panel cart stack">
+        <h2>Order Summary <span class="tag preparing">${cart.items.reduce((s, i) => s + i.qty, 0)} items</span></h2>
+        <div class="tabs">
+          ${['dine-in', 'takeaway', 'delivery'].map(t => `
+            <button class="chip ${cart.type === t ? 'active' : ''}" data-action="carttype:${t}">${t.toUpperCase()}</button>
+          `).join('')}
+        </div>
+
+        ${cart.type === 'dine-in' ? `
+          <label class="field">
+            <span>Table Number</span>
+            ${select('table', state.restaurant.tables.map(t => [t.number, 'Table ' + t.number + ' (' + t.zone + ')']), cart.table, 'data-cart="table"')}
+          </label>
+        ` : ''}
+
+        <div class="grid two">
+          ${field('Customer Name', 'name', cart.name, 'text', 'data-cart="name" placeholder="Walk-in Guest"')}
+          ${field('Customer Phone', 'phone', cart.phone, 'tel', 'data-cart="phone" placeholder="+91 ..."')}
+        </div>
+
+        ${cart.type === 'delivery' ? field('Delivery Address', 'address', cart.address, 'text', 'data-cart="address" placeholder="Apartment / Street"') : ''}
+
+        ${cart.items.map(i => `
+          <div class="cartline">
+            <div class="row between">
+              <b>${esc(i.name)}</b>
+              <b class="accent">${money(i.price * i.qty)}</b>
+            </div>
+            <div class="row between">
+              <div class="qty">
+                <button data-action="qty:${i.menuItemId}:-1" aria-label="Decrease quantity">−</button>
+                <b>${i.qty}</b>
+                <button data-action="qty:${i.menuItemId}:1" aria-label="Increase quantity">+</button>
+              </div>
+              ${button('Note', 'custom:' + i.menuItemId, 'out small')}
+              ${button('Remove', 'remove:' + i.menuItemId, 'out small')}
+            </div>
+            ${i.note ? `<small class="accent">${esc(i.note)}</small>` : ''}
+          </div>
+        `).join('') || '<div class="empty">No items selected yet. Tap any item on the left.</div>'}
+
+        <label class="field">
+          <span>Kitchen Notes / Allergies</span>
+          <textarea data-cart="note" placeholder="Special prep instructions...">${esc(cart.note)}</textarea>
+        </label>
+
+        <div class="grid two">
+          <label class="field">
+            <span>Payment Method</span>
+            ${select('payment', ['cash', 'card', 'upi', 'online', 'due'], cart.payment, 'data-cart="payment"')}
+          </label>
+          <label class="field">
+            <span>Kitchen Priority</span>
+            ${select('priority', ['normal', 'high', 'urgent'], cart.priority, 'data-cart="priority"')}
+          </label>
+          ${field('Coupon Code', 'coupon', cart.coupon, 'text', 'data-cart="coupon" placeholder="WELCOME10 / FLAT50"')}
+          ${field('Tip (₹)', 'tip', cart.tip, 'number', 'min="0" data-cart="tip"')}
+        </div>
+
+        <div class="totals" id="carttotals">${cartTotals(c)}</div>
+        <div class="row between">
+          <small class="muted">Est. Kitchen Prep Time</small>
+          <b style="color:var(--deep-orange);">${estimate()} min</b>
+        </div>
+        <button class="btn" data-action="place" ${cart.items.length ? '' : 'disabled'}>
+          Dispatch Order to Kitchen ${icon('arrow')}
+        </button>
+      </section>
+    </div>`;
+  }
+
+  function cartTotals(c) {
+    return [
+      ['Subtotal', c.subtotal],
+      ['Discount', -c.discount],
+      ['Tax (' + state.restaurant.taxRate + '%)', c.tax],
+      ['Delivery Fee', c.deliveryFee],
+      ['Tip', c.tip],
+      ['Total', c.total]
+    ].map(x => `
+      <div class="row between">
+        <span>${esc(x[0])}</span>
+        <b>${money(x[1])}</b>
+      </div>
+    `).join('');
+  }
+
+  function estimate() {
+    return cart.items.length ? Math.min(40, Math.max(10, ...cart.items.map(i => (state.menu.find(m => m.id === i.menuItemId)?.prepTimeMin || 15) * Math.min(i.qty, 2)))) : 0;
+  }
+
+  function inventory() {
+    return `
+    ${head('Inventory & Stock Levels', 'Real-time stock deduction, reorder warnings, and supplier restocks.')}
+    ${search('Search stock inventory…')}
+    ${table(['Item Name', 'Station', 'Stock Left', 'Reorder Threshold', 'Status', 'Quick Restock'], state.menu.filter(i => i.name.toLowerCase().includes(filter.q.toLowerCase())).map(i => [
+      `<b>${esc(i.name)}</b>`,
+      esc(i.station),
+      `<b>${i.stock} units</b>`,
+      `${i.lowStockThreshold} units`,
+      tag(i.stock <= i.lowStockThreshold ? 'low' : 'available'),
+      button('+ Restock 10', 'restock:' + i.id, 'out small', 'plus')
+    ]))}`;
+  }
+
+  function analytics() {
+    let total = revenue(),
+        daily = Array.from({ length: 7 }, (_, i) => {
+          let d = new Date();
+          d.setDate(d.getDate() - 6 + i);
+          return [
+            d.toLocaleDateString('en-IN', { weekday: 'short' }),
+            revenue(state.orders.filter(o => new Date(o.createdAt).toDateString() === d.toDateString()))
+          ];
+        });
+
+    return `
+    ${head('Sales Analytics & Reports', 'Examine revenue velocity, daily trends, and volume performance.', `
+      <div class="row">
+        ${button('Export CSV', 'export-orders', 'out', 'download')}
+        ${button('Print PDF Report', 'print-report', '', 'download')}
+      </div>
+    `)}
+    <div class="grid three">
+      ${kpi('Total Recorded Revenue', money(total), 'All orders to date', 'chart')}
+      ${kpi('Total Orders Handled', state.orders.length, 'Cumulative throughput', 'box')}
+      ${kpi('Average Ticket Value', money(total / Math.max(1, state.orders.filter(o => o.status !== 'cancelled').length)), 'Net average spend', 'activity')}
+    </div>
+    <section class="panel stack">
+      <h2>Weekly Revenue Performance</h2>
+      ${barChart(daily)}
+      <small class="muted">Rolling 7-day revenue velocity from local order records.</small>
+    </section>`;
+  }
+
+  function customers() {
+    return `
+    ${head('Customer Directory & Loyalty', 'Guest profiles, visit counts, favorite dishes, and lifetime spend.')}
+    ${search('Search guests…')}
+    ${table(['Customer Name', 'Contact Info', 'Visits', 'Lifetime Spend', 'Tags', 'Profile'], state.customers.filter(c => [c.name, c.phone, c.email].join(' ').toLowerCase().includes(filter.q.toLowerCase())).map(c => [
+      `<b>${esc(c.name)}</b>`,
+      `${esc(c.email)}<br><small class="muted">${esc(c.phone)}</small>`,
+      `<b>${c.visits} visits</b>`,
+      `<b class="accent">${money(c.totalSpend)}</b>`,
+      c.tags.map(tag).join(' '),
+      button('View Dossier', 'customer:' + c.id, 'out small')
+    ]))}`;
+  }
+
+  function staff() {
+    return `
+    ${head('Staff Directory & Shift Assignments', 'Manage kitchen chefs, expediters, and front-of-house roles.')}
+    ${search('Search team…')}
+    ${table(['Team Member', 'Role', 'Assigned Station', 'Shift Schedule', 'Orders Handled', 'Status'], state.staff.filter(s => [s.name, s.role, s.station].join(' ').toLowerCase().includes(filter.q.toLowerCase())).map(s => [
+      `<div class="row"><span class="avatar">${esc(s.name[0])}</span><div><b>${esc(s.name)}</b><br><small class="muted">${esc(s.email)}</small></div></div>`,
+      tag(s.role),
+      esc(s.station || 'All Stations'),
+      esc(s.shift),
+      `<b>${s.ordersHandled}</b>`,
+      tag(s.status)
+    ]))}`;
+  }
+
+  function profile() {
+    let u = state.user;
+    return `
+    ${head('Account Profile', 'Manage personal access and administrative details.')}
+    <form class="panel stack" style="max-width:680px;" data-form="profile">
+      <div class="row">
+        <span class="avatar" style="width:62px;height:62px;font-size:24px;">${esc(u.name[0])}</span>
+        <div>
+          <h2>${esc(u.name)}</h2>
+          ${tag(u.role)}
+        </div>
+      </div>
+      ${field('Full Legal Name', 'name', u.name, 'text', 'required')}
+      ${field('Email Address', 'email', u.email, 'email', 'required')}
+      ${field('Phone Number', 'phone', u.phone || '', 'tel')}
+      <button class="btn" type="submit">Save Changes</button>
+    </form>`;
+  }
+
+  function settings() {
+    let s = state.settings;
+    return `
+    ${head('System Settings & Simulation Engine', 'Configure prep SLAs, live order generation engine, and restaurant parameters.')}
+    <form class="panel stack" style="max-width:860px;" data-form="settings">
+      <div class="row between" style="padding:12px;background:#FFFDF5;border-radius:14px;border:1px solid var(--line);">
+        <div>
+          <h3>Live Order Simulation Engine</h3>
+          <small class="muted">Automatically injects realistic incoming guest orders at configured intervals.</small>
+        </div>
+        <input type="checkbox" name="simulationEnabled" ${s.simulationEnabled ? 'checked' : ''} aria-label="Live simulation">
+      </div>
+
+      <div class="row between" style="padding:12px;background:#FFFDF5;border-radius:14px;border:1px solid var(--line);">
+        <div>
+          <h3>Audio Chime Alert</h3>
+          <small class="muted">Plays a pleasant acoustic chime whenever an incoming order arrives.</small>
+        </div>
+        <input type="checkbox" name="soundEnabled" ${s.soundEnabled ? 'checked' : ''} aria-label="Audio chime">
+      </div>
+
+      <div class="grid two">
+        ${field('Simulation Frequency (Sec)', 'simulationIntervalSec', s.simulationIntervalSec, 'number', 'min="10" max="600" required')}
+        ${field('Dine-In Target SLA (Min)', 'slaDineIn', s.slaDineIn, 'number', 'min="1" required')}
+        ${field('Takeaway Target SLA (Min)', 'slaTakeaway', s.slaTakeaway, 'number', 'min="1" required')}
+        ${field('Delivery Target SLA (Min)', 'slaDelivery', s.slaDelivery, 'number', 'min="1" required')}
+      </div>
+
+      <h3>Restaurant Profile</h3>
+      <div class="grid two">
+        ${field('Restaurant Name', 'restaurantName', state.restaurant.name, 'text', 'required')}
+        ${field('Applicable Tax Rate (%)', 'taxRate', state.restaurant.taxRate, 'number', 'min="0" max="100" step="0.01" required')}
+      </div>
+
+      <button type="submit" class="btn">Save All Preferences</button>
+    </form>
+
+    <section class="panel stack" style="max-width:860px;">
+      <h3>Demo Data Management</h3>
+      <p class="muted">Orders, stock counts, and activities are stored locally in your browser storage.</p>
+      ${button('Reset to Factory Demo Data', 'reset', 'danger')}
+    </section>`;
+  }
+
+  function notifications() {
+    return `
+    ${head('Kitchen Notifications', 'Live alerts regarding orders, stock depletion, and customer settlements.', button('Mark All as Read', 'read-all', 'out'))}
+    <section class="panel stack">
+      ${state.notifications.map(n => `
+        <div class="row between" style="padding:14px 0;border-bottom:1px solid var(--line);">
+          <div>
+            <div class="row">
+              <b>${esc(n.title)}</b>
+              ${!n.read ? tag('new') : ''}
+            </div>
+            <p style="margin-top:2px;">${esc(n.message)}</p>
+            <small class="muted">${date(n.createdAt)}</small>
+          </div>
+          <div class="row">
+            ${n.linkId && state.orders.some(o => o.id === n.linkId) ? link('Inspect Ticket', 'orders/' + n.linkId, 'out small') : ''}
+            ${!n.read ? button('Mark Read', 'read:' + n.id, 'out small') : ''}
+          </div>
+        </div>
+      `).join('') || '<p class="empty">All notifications caught up!</p>'}
+    </section>`;
+  }
+
+  function activity() {
+    return `
+    ${head('Activity Audit Log', 'Real-time timeline of operational actions executed in the restaurant workspace.')}
+    ${table(['Timestamp', 'Staff Member', 'Action Executed', 'Entity Scope', 'Details'], state.activity.map(a => [
+      date(a.at),
+      `<b>${esc(a.userName)}</b>`,
+      tag(a.action),
+      esc(a.entityType),
+      esc(a.details)
+    ]))}`;
+  }
+
+  function kds() {
+    return `
+    <div class="kdsview stack">
+      <div class="pagehead">
+        <div class="row">
+          ${link('← Exit KDS to Dashboard', 'dashboard', 'out')}
+          <div>
+            <h1 style="display:flex;align-items:center;gap:10px;">${icon('tv')} Kitchen Display System (KDS)</h1>
+            <p>Live active cooking queue with station-level routing.</p>
+          </div>
+        </div>
+        ${button('Toggle Fullscreen', 'fullscreen', 'out')}
+      </div>
+
+      <div class="tabs">
+        ${['all', ...new Set(state.menu.map(i => i.station))].map(s => `
+          <button class="chip ${filter.station === s ? 'active' : ''}" data-action="station:${s}">
+            ${esc(s.toUpperCase())}
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="grid">
+        ${activeOrders().filter(o => filter.station === 'all' || o.station === filter.station).map(o => ticket(o, true)).join('') || '<p class="empty">All kitchen orders cleared! Ready for next rush.</p>'}
+      </div>
+    </div>`;
+  }
+
+  /* ========================================================
+     ROUTING & RENDERING ENGINE
+     ======================================================== */
+  function render() {
+    let p = route();
+    if (!isPublic(p) && !state.user) {
+      go('login');
+      return;
+    }
+
+    let result;
+    switch (p) {
+      case '':
+        result = landing();
+        break;
+      case 'login':
+      case 'signup':
+      case 'forgot-password':
+      case 'onboarding':
+        result = auth(p);
+        break;
+      case 'kds':
+        result = kds();
+        break;
+      default: {
+        let pages = {
+          'dashboard': dashboard,
+          'orders': board,
+          'orders/list': () => ordersList(),
+          'completed': () => ordersList(true),
+          'orders/new': createPage,
+          'menu': menuPage,
+          'inventory': inventory,
+          'analytics': analytics,
+          'customers': customers,
+          'staff': staff,
+          'profile': profile,
+          'settings': settings,
+          'notifications': notifications,
+          'activity': activity
+        };
+        let page = pages[p] ? pages[p]() : p.startsWith('orders/') ? detail(p.split('/')[1]) : head('Page Not Found', 'Return to dashboard.', link('Dashboard', 'dashboard'));
+        result = shell(p, page);
+      }
+    }
+    $('#app').innerHTML = result;
+    tick();
+  }
+
+  function setStatus(id, s, reason = '') {
+    let o = state.orders.find(x => x.id === id);
+    if (!o || o.status === s) return;
+    o.status = s;
+    o.timeline.push({ status: s, at: now(), by: state.user?.name || 'Kitchen Staff', note: reason });
+    if (s === 'completed') o.completedAt = now();
+    else delete o.completedAt;
+    if (s === 'cancelled') o.cancelReason = reason;
+    log('UPDATE_STATUS', o.number + ' moved to ' + s);
+    render();
+    toast('Ticket ' + o.number + ' moved to ' + s.toUpperCase());
+  }
+
+  function addItem(id, delta = 1) {
+    let m = state.menu.find(i => i.id === id), c = cart.items.find(i => i.menuItemId === id);
+    if (!m) return;
+    if (delta > 0 && (!m.available || (c?.qty || 0) >= m.stock)) {
+      toast('Not enough inventory stock for ' + m.name);
+      return;
+    }
+    if (c) {
+      c.qty += delta;
+      if (c.qty <= 0) cart.items = cart.items.filter(i => i !== c);
+    } else if (delta > 0) {
+      cart.items.push({ id: uid(), menuItemId: id, name: m.name, price: m.price, qty: 1, modifiers: [], note: '' });
+    }
+    render();
+  }
+
+  function newOrder(data, sim = false) {
+    let c = data.totals,
+        type = data.type,
+        o = {
+          id: uid(),
+          number: 'KF-' + new Date().toISOString().slice(0, 10).replaceAll('-', '') + '-' + uid().slice(-4).toUpperCase(),
+          type,
+          tableNo: type === 'dine-in' ? Number(data.table) : undefined,
+          customerName: data.name || 'Walk-in Guest',
+          customerPhone: data.phone,
+          deliveryAddress: data.address,
+          items: clone(data.items),
+          status: 'new',
+          priority: data.priority || 'normal',
+          ...c,
+          paymentMethod: data.payment || 'due',
+          paymentStatus: 'pending',
+          station: state.menu.find(m => m.id === data.items[0].menuItemId)?.station || 'Grill',
+          notes: data.note,
+          timeline: [{ status: 'new', at: now(), by: sim ? 'Auto Engine' : state.user?.name || 'Staff' }],
+          createdAt: now(),
+          slaMinutes: state.settings[{ 'dine-in': 'slaDineIn', takeaway: 'slaTakeaway', delivery: 'slaDelivery' }[type]] || 20
+        };
+
+    for (let i of o.items) {
+      let m = state.menu.find(m => m.id === i.menuItemId);
+      if (m) {
+        m.stock = Math.max(0, m.stock - i.qty);
+        if (m.stock === 0) m.available = false;
+        if (m.stock <= m.lowStockThreshold) notify('Low Stock Alert', m.name + ' down to ' + m.stock + ' units', 'stock');
+      }
+    }
+    state.orders.unshift(o);
+    notify('New Order ' + o.number, `${o.customerName} · ${money(o.total)}`, 'order', o.id);
+    log('CREATE_ORDER', o.number + ' placed successfully');
+    return o;
+  }
+
+  function place() {
+    if (!cart.items.length) return;
+    for (let i of cart.items) {
+      let m = state.menu.find(m => m.id === i.menuItemId);
+      if (!m || !m.available || m.stock < i.qty) {
+        toast('Inventory changed. Please adjust ' + i.name);
+        return;
+      }
+    }
+    if (cart.type === 'delivery' && !cart.address.trim()) {
+      toast('Please enter delivery address');
+      return;
+    }
+    let o = newOrder({ ...cart, totals: calcCart() });
+    cart = { items: [], type: 'dine-in', table: '1', name: '', phone: '', address: '', note: '', coupon: '', tip: 0, payment: 'cash', priority: 'normal' };
+    go('orders/' + o.id);
+    toast('Order dispatched to kitchen!');
+  }
+
+  function modal(title, html) {
+    let m = $('#modal');
+    m.innerHTML = `<div class="stack"><div class="row between"><h2>${esc(title)}</h2>${button('×', 'close-modal', 'out small')}</div>${html}</div>`;
+    if (!m.open) m.showModal();
+  }
+
+  function printOrder(id, kitchen = false) {
+    let o = state.orders.find(x => x.id === id);
+    if (!o) return;
+    $('#printsheet').innerHTML = `
+      <h1>${esc(state.restaurant.name)}</h1>
+      <p>${esc(state.restaurant.address)}</p>
+      <h2>${kitchen ? 'Kitchen Ticket' : 'Tax Invoice'} · ${esc(o.number)}</h2>
+      <p>${date(o.createdAt)} · ${esc(o.type)} ${o.tableNo ? '· Table ' + o.tableNo : ''}</p>
+      <p>Customer: ${esc(o.customerName)}</p><br>
+      ${table(kitchen ? ['Dish Item', 'Qty', 'Notes'] : ['Item', 'Qty', 'Unit Price', 'Amount'], o.items.map(i => kitchen ? [esc(i.name), i.qty, esc(i.note || '')] : [esc(i.name), i.qty, money(i.price), money(i.qty * i.price)]))}
+      <br>
+      ${kitchen ? `<p><b>Special Notes:</b> ${esc(o.notes || 'None')}</p>` : cartTotals(o)}
+      <p>${kitchen ? '' : esc(state.restaurant.receiptFooter)}</p>`;
+    window.print();
+  }
+
+  function exportOrders() {
+    let rows = [
+      ['Order #', 'Channel', 'Status', 'Payment', 'Total', 'Created At'],
+      ...state.orders.map(o => [o.number, o.type, o.status, o.paymentStatus, o.total, o.createdAt])
+    ];
+    let csv = rows.map(r => r.map(v => '"' + String(v).replaceAll('"', '""') + '"').join(',')).join('\n');
+    let u = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), a = document.createElement('a');
+    a.href = u;
+    a.download = 'KitchenFlow_Orders.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(u), 2000);
+    toast('Orders exported to CSV');
+  }
+
+  function action(str) {
+    let [a, id, val] = str.split(':');
+    switch (a) {
+      case 'demo':
+        demo();
+        break;
+      case 'logout':
+        state.user = null;
+        save();
+        go('login');
+        toast('Logged out');
+        break;
+      case 'sidebar':
+        $('.sidebar')?.classList.toggle('open');
+        break;
+      case 'status':
+        setStatus(id, val);
+        break;
+      case 'paid': {
+        let o = state.orders.find(o => o.id === id);
+        o.paymentStatus = 'paid';
+        log('PAYMENT', o.number + ' marked paid');
+        notify('Payment Received', o.number + ' marked paid', 'payment', id);
+        render();
+        toast('Order marked paid');
+        break;
+      }
+      case 'cancel':
+        modal('Cancel Order', `<form data-form="cancel" data-id="${id}" class="stack">${field('Cancellation reason', 'reason', '', 'text', 'required')}<button class="btn danger">Confirm Cancellation</button></form>`);
+        break;
+      case 'category':
+        filter.cat = id;
+        render();
+        break;
+      case 'station':
+        filter.station = id;
+        render();
+        break;
+      case 'add':
+        addItem(id);
+        break;
+      case 'qty':
+        addItem(id, Number(val));
+        break;
+      case 'remove':
+        cart.items = cart.items.filter(i => i.menuItemId !== id);
+        render();
+        break;
+      case 'custom': {
+        let i = cart.items.find(x => x.menuItemId === id), m = state.menu.find(x => x.id === id);
+        modal('Add Notes for ' + i.name, `<form class="stack" data-form="custom" data-id="${id}"><label class="field"><span>Preparation Notes</span><textarea name="note">${esc(i.note)}</textarea></label><button class="btn">Save Instructions</button></form>`);
+        break;
+      }
+      case 'carttype':
+        cart.type = id;
+        render();
+        break;
+      case 'place':
+        place();
+        break;
+      case 'toggle-item': {
+        let m = state.menu.find(i => i.id === id);
+        m.available = !m.available;
+        log('MENU_UPDATE', m.name + ' availability toggled', 'Menu');
+        render();
+        toast(m.name + (m.available ? ' marked Available' : ' marked 86 (Sold Out)'));
+        break;
+      }
+      case 'restock': {
+        let m = state.menu.find(i => i.id === id);
+        modal('Restock ' + m.name, `<form data-form="restock" data-id="${id}" class="stack">${field('Units to add', 'units', 15, 'number', 'min="1" max="10000" required')}<button class="btn">Confirm Restock</button></form>`);
+        break;
+      }
+      case 'customer': {
+        let c = state.customers.find(x => x.id === id);
+        modal(c.name, `<p>${esc(c.email)} · ${esc(c.phone)}</p><p>Lifetime Spend: <b>${money(c.totalSpend)}</b> · Total Visits: ${c.visits}</p><p>Favorite Dishes: <b>${esc(c.favorites.join(', '))}</b></p><p class="muted">${esc(c.notes || '')}</p>`);
+        break;
+      }
+      case 'read':
+        state.notifications.find(n => n.id === id).read = true;
+        save();
+        render();
+        break;
+      case 'read-all':
+        state.notifications.forEach(n => n.read = true);
+        save();
+        render();
+        toast('All notifications marked read');
+        break;
+      case 'export-orders':
+        exportOrders();
+        break;
+      case 'print':
+        printOrder(id);
+        break;
+      case 'kprint':
+        printOrder(id, true);
+        break;
+      case 'print-report':
+        $('#printsheet').innerHTML = `
+          <h1>KitchenFlow Analytics</h1>
+          <p>${date(now())}</p>
+          <h2>Total Revenue: ${money(revenue())}</h2>
+          <p>Total Orders Handled: ${state.orders.length}</p>
+          ${table(['Order #', 'Status', 'Total'], state.orders.map(o => [esc(o.number), esc(o.status), money(o.total)]))}`;
+        window.print();
+        break;
+      case 'fullscreen':
+        if (document.fullscreenElement) document.exitFullscreen?.();
+        else document.documentElement.requestFullscreen?.().catch(() => toast('Fullscreen unavailable'));
+        break;
+      case 'close-modal':
+        $('#modal').close();
+        break;
+      case 'palette':
+        modal('Quick Search Navigation', `<input id="palette-search" placeholder="Type a view, dish, or order number…" aria-label="Search navigation"><div class="stack" id="palette-results">${paletteResults('')}</div>`);
+        $('#palette-search').focus();
+        break;
+      case 'reset':
+        if (confirm('Reset all locally saved KitchenFlow records to default?')) {
+          state = initial();
+          save();
+          go('');
+          toast('Demo data refreshed');
+        }
+        break;
+      case 'onboard-back':
+        onboarding = Math.max(1, onboarding - 1);
+        render();
+        break;
+    }
+  }
+
+  function paletteResults(q) {
+    q = q.toLowerCase();
+    return [
+      ...nav.map(n => [n[1], n[0]]),
+      ...state.orders.map(o => [o.number + ' · ' + (o.customerName || o.type), 'orders/' + o.id])
+    ].filter(x => x[0].toLowerCase().includes(q)).slice(0, 20).map(x => `
+      <a href="#/${esc(x[1])}" class="btn out" data-close-modal style="justify-content:flex-start;">
+        ${esc(x[0])}
+      </a>
+    `).join('') || '<p class="empty">No matching views found</p>';
+  }
+
+  document.addEventListener('click', e => {
+    let b = e.target.closest('[data-action]');
+    if (b && !b.disabled) {
+      e.preventDefault();
+      action(b.dataset.action);
+    }
+    if (e.target.closest('[data-close-modal]')) $('#modal').close();
+  });
+
+  document.addEventListener('input', e => {
+    let t = e.target;
+    if (t.dataset.filter === 'q') {
+      filter.q = t.value;
+      let pos = t.selectionStart;
+      render();
+      let n = $('[data-filter="q"]');
+      if (n) { n.focus(); n.setSelectionRange(pos, pos); }
+    }
+    if (t.dataset.cart) {
+      cart[t.dataset.cart] = t.value;
+      if (['coupon', 'tip'].includes(t.dataset.cart) && $('#carttotals')) {
+        $('#carttotals').innerHTML = cartTotals(calcCart());
+      }
+    }
+    if (t.id === 'palette-search') {
+      $('#palette-results').innerHTML = paletteResults(t.value);
+    }
+  });
+
+  document.addEventListener('change', e => {
+    let t = e.target;
+    if (t.dataset.filter && t.dataset.filter !== 'q') {
+      filter[t.dataset.filter] = t.value;
+      render();
+    }
+    if (t.dataset.cart) cart[t.dataset.cart] = t.value;
+    if (t.id === 'showpass') $('input[name="password"]').type = t.checked ? 'text' : 'password';
+    if (t.dataset.prepared) {
+      let [id, iid] = t.dataset.prepared.split('|');
+      state.orders.find(o => o.id === id).items.find(i => i.id === iid).isPrepared = t.checked;
+      save();
+    }
+    if (t.dataset.orderField) {
+      let [id, k] = t.dataset.orderField.split('|');
+      state.orders.find(o => o.id === id)[k] = t.value;
+      log('UPDATE_ORDER', k + ' updated');
+      toast('Order updated');
+    }
+  });
+
+  document.addEventListener('submit', e => {
+    let f = e.target.closest('[data-form]');
+    if (!f) return;
+    e.preventDefault();
+    let v = Object.fromEntries(new FormData(f)), id = f.dataset.id;
+    switch (f.dataset.form) {
+      case 'login': {
+        let s = state.staff.find(x => x.email === v.email);
+        state.user = s ? { ...s } : { name: v.email.split('@')[0], email: v.email, phone: '', role: 'owner' };
+        log('LOGIN', 'Local sign in', 'Session');
+        go('dashboard');
+        toast('Welcome back to KitchenFlow');
+        break;
+      }
+      case 'signup':
+        state.user = { name: v.name, email: v.email, phone: v.phone, role: 'owner' };
+        save();
+        onboarding = 1;
+        go('onboarding');
+        break;
+      case 'forgot-password':
+        toast('Reset link generated. Use demo login for instant access.');
+        break;
+      case 'onboarding':
+        if (onboarding === 1) {
+          Object.assign(state.restaurant, { name: v.name, cuisine: v.cuisine, address: v.address });
+          onboarding++;
+        } else if (onboarding === 2) {
+          state.restaurant.tables = Array.from({ length: Number(v.tables) }, (_, i) => ({ id: 't' + (i + 1), number: i + 1, capacity: 4, zone: 'Indoor Main', status: 'available' }));
+          onboarding++;
+        } else {
+          save();
+          go('dashboard');
+          toast('Restaurant layout initialized!');
+          break;
+        }
+        save();
+        render();
+        break;
+      case 'profile':
+        Object.assign(state.user, v);
+        save();
+        render();
+        toast('Profile updated');
+        break;
+      case 'settings':
+        for (let k of ['simulationIntervalSec', 'slaDineIn', 'slaTakeaway', 'slaDelivery']) {
+          state.settings[k] = Number(v[k]);
+        }
+        state.settings.simulationEnabled = !!v.simulationEnabled;
+        state.settings.soundEnabled = !!v.soundEnabled;
+        state.restaurant.name = v.restaurantName;
+        state.restaurant.taxRate = Number(v.taxRate);
+        save();
+        render();
+        toast('Settings saved successfully');
+        break;
+      case 'cancel':
+        $('#modal').close();
+        setStatus(id, 'cancelled', v.reason);
+        break;
+      case 'restock': {
+        let m = state.menu.find(i => i.id === id);
+        m.stock += Number(v.units);
+        m.available = true;
+        log('RESTOCK', m.name + ' +' + v.units + ' units', 'Menu');
+        $('#modal').close();
+        render();
+        toast(m.name + ' restocked +' + v.units + ' units');
+        break;
+      }
+      case 'custom': {
+        let i = cart.items.find(x => x.menuItemId === id);
+        i.note = v.note;
+        $('#modal').close();
+        render();
+        toast('Kitchen notes updated');
+        break;
+      }
+    }
+  });
+
+  let dragged = null;
+  document.addEventListener('dragstart', e => {
+    let n = e.target.closest('[data-drag]');
+    if (n) {
+      dragged = n.dataset.drag;
+      e.dataTransfer.setData('text/plain', dragged);
+      e.dataTransfer.effectAllowed = 'move';
+    }
+  });
+  document.addEventListener('dragover', e => {
+    let n = e.target.closest('[data-drop]');
+    if (n && dragged) {
+      e.preventDefault();
+      n.classList.add('over');
+    }
+  });
+  document.addEventListener('dragleave', e => {
+    let n = e.target.closest('[data-drop]');
+    if (n && !n.contains(e.relatedTarget)) n.classList.remove('over');
+  });
+  document.addEventListener('drop', e => {
+    let n = e.target.closest('[data-drop]');
+    if (n && dragged) {
+      e.preventDefault();
+      setStatus(dragged, n.dataset.drop);
+      dragged = null;
+    }
+  });
+  document.addEventListener('dragend', () => {
+    dragged = null;
+    document.querySelectorAll('.over').forEach(n => n.classList.remove('over'));
+  });
+
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && state.user) {
+      e.preventDefault();
+      action('palette');
+    }
+  });
+
+  function tick() {
+    let c = $('#clock');
+    if (c) c.textContent = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    document.querySelectorAll('[data-timer]').forEach(n => {
+      let o = state.orders.find(x => x.id === n.dataset.timer);
+      if (o) {
+        n.textContent = elapsed(o) + 'm / ' + o.slaMinutes + 'm SLA';
+        n.closest('.ticket')?.classList.toggle('overdue', elapsed(o) > o.slaMinutes && ['new', 'preparing'].includes(o.status));
+      }
+    });
+  }
+
+  let lastSim = Date.now(), audio;
+  document.addEventListener('pointerdown', () => {
+    if (!audio && window.AudioContext) {
+      try { audio = new AudioContext(); } catch {}
+    }
+    if (audio?.state === 'suspended') audio.resume().catch(() => {});
+  }, { passive: true });
+
+  function chime() {
+    if (!state.settings.soundEnabled || !audio || audio.state !== 'running') return;
+    try {
+      let o = audio.createOscillator(), g = audio.createGain();
+      o.connect(g);
+      g.connect(audio.destination);
+      o.frequency.value = 780;
+      g.gain.setValueAtTime(0.06, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.28);
+      o.start();
+      o.stop(audio.currentTime + 0.29);
+    } catch {}
+  }
+
+  setInterval(() => {
+    tick();
+    if (!state.user || !state.settings.simulationEnabled || isPublic(route())) {
+      lastSim = Date.now();
+      return;
+    }
+    if (Date.now() - lastSim < state.settings.simulationIntervalSec * 1000) return;
+    lastSim = Date.now();
+    let available = state.menu.filter(i => i.available && i.stock > 0);
+    if (!available.length) return;
+    let m = available[Math.floor(Math.random() * available.length)],
+        item = { id: uid(), menuItemId: m.id, name: m.name, qty: 1, price: m.price };
+    let tax = Math.round(m.price * state.restaurant.taxRate) / 100;
+    newOrder({
+      type: 'dine-in',
+      table: 1 + Math.floor(Math.random() * state.restaurant.tables.length),
+      name: 'Simulated Guest',
+      items: [item],
+      totals: { subtotal: m.price, discount: 0, tax, tip: 0, deliveryFee: 0, total: m.price + tax }
+    }, true);
+    chime();
+    if (['dashboard', 'orders', 'orders/list', 'kds', 'notifications'].includes(route()) && !$('#modal').open && !document.activeElement?.matches('input,select,textarea')) {
+      render();
+    }
+    toast('Simulated order received: ' + m.name);
+  }, 1000);
+
+  window.addEventListener('hashchange', () => {
+    filter = { q: '', status: 'all', type: 'all', station: 'all', cat: 'all', pay: 'all', sort: 'newest' };
+    if ($('#modal').open) $('#modal').close();
+    render();
+    window.scrollTo(0, 0);
+  });
+
+  save();
+  render();
+  </script>
+</body>
+</html>
